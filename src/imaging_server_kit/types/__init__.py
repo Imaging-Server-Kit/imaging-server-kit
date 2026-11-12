@@ -1,4 +1,3 @@
-from typing import Dict, Optional, Type
 from .layer import Layer
 from ._image import Image
 from ._mask import Mask
@@ -18,7 +17,7 @@ from ._progress import Progress
 from ._any import Any
 
 
-DATA_TYPES: Dict[str, Type[Layer]] = {
+DATA_TYPES: dict[str, type[Layer]] = {
     c.kind: c
     for c in [
         Image,
@@ -43,7 +42,7 @@ DATA_TYPES: Dict[str, Type[Layer]] = {
 
 def layer_factory(kind: str, **kwargs) -> Layer:
     """Create a data layer by passing its `kind` and initialization parameters."""
-    cls: Optional[Type[Layer]] = DATA_TYPES.get(kind)
+    cls: type[Layer] | None = DATA_TYPES.get(kind)
     if cls is None:
         raise ValueError(f"`{kind}` layers cannot be handled.")
 

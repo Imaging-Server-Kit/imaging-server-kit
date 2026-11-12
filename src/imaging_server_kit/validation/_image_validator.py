@@ -1,5 +1,4 @@
 
-from typing import Optional
 
 from imaging_server_kit.validation.validator import Validator
 from imaging_server_kit.validation._array_validator import validate_array
@@ -8,7 +7,7 @@ from imaging_server_kit.types._image import Image
 
 class ImageValidator(Validator):
     @staticmethod
-    def validate(image: Optional[Image]) -> None:
+    def validate(image: Image | None) -> None:
         if image is None:
             return
 

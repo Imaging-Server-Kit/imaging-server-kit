@@ -1,6 +1,6 @@
 import io
 import base64
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import numpy as np
 import tifffile
@@ -18,7 +18,7 @@ def decode_contents(contents: str) -> np.ndarray:
     return tifffile.imread(io.BytesIO(base64.b64decode(contents)))
 
 
-def encode_contents(arr: np.ndarray, photometric: Optional[str] = None) -> str:
+def encode_contents(arr: np.ndarray, photometric: str | None = None) -> str:
     """Encodes a NumPy array image into a base64 string.
 
     Args:
@@ -41,7 +41,7 @@ ARRAY_KEY = "__ndarray__"
 DTYPE_KEY = "__dtype__"
 
 
-def encode_array(arr: np.ndarray) -> Dict[str, Any]:
+def encode_array(arr: np.ndarray) -> dict[str, Any]:
     """Encode a Numpy array as a tagged dictionary, so that it can be told apart from plain strings."""
     if arr.dtype.kind in "UO":
         # TIFF only holds numeric data: string and object arrays (e.g. class names) are sent as lists
@@ -58,7 +58,7 @@ def is_encoded_array(obj: Any) -> bool:
     )
 
 
-def decode_array(obj: Dict[str, Any]) -> np.ndarray:
+def decode_array(obj: dict[str, Any]) -> np.ndarray:
     """Decode a Numpy array encoded with `encode_array()`."""
     if DTYPE_KEY in obj:
         return np.array(obj[ARRAY_KEY], dtype=obj[DTYPE_KEY])
@@ -69,7 +69,7 @@ def decode_array(obj: Dict[str, Any]) -> np.ndarray:
 SHAPE_KEY = "__shape__"
 
 
-def encode_coords(arr: np.ndarray) -> Union[str, Dict[str, Any]]:
+def encode_coords(arr: np.ndarray) -> str | dict[str, Any]:
     """Encode the coordinates of objects (Points, Boxes, Vectors, Tracks) as float32."""
     if arr.size == 0:
         # TIFF does not support zero-size arrays: we only send the shape
@@ -78,7 +78,7 @@ def encode_coords(arr: np.ndarray) -> Union[str, Dict[str, Any]]:
     return encode_contents(arr.astype(np.float32), photometric="minisblack")
 
 
-def decode_coords(obj: Any) -> Optional[np.ndarray]:
+def decode_coords(obj: Any) -> np.ndarray | None:
     """Decode coordinates encoded with `encode_coords()` (None if `obj` holds no coordinates)."""
     if isinstance(obj, dict) and (SHAPE_KEY in obj):
         return np.zeros(obj[SHAPE_KEY], dtype=float)

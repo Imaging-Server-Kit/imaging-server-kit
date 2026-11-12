@@ -1,5 +1,4 @@
 import typing
-from typing import Optional
 
 from imaging_server_kit.types.layer import Layer
 
@@ -31,7 +30,7 @@ class Any(Layer):
 
     def __init__(
         self,
-        data: Optional[typing.Any] = None,
+        data: typing.Any | None = None,
         name="Any",
         default=None,
         **kwargs,

@@ -1,4 +1,3 @@
-from typing import Optional
 
 from imaging_server_kit.types.layer import Layer
 
@@ -22,11 +21,11 @@ class Bool(Layer):
     """
 
     kind = "bool"
-    type = Optional[bool]
+    type = bool | None
 
     def __init__(
         self,
-        data: Optional[bool] = None,
+        data: bool | None = None,
         name="Bool",
         default: bool = False,
         required: bool = True,

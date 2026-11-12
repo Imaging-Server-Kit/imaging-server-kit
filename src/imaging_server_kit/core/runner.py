@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from functools import wraps
-from typing import TYPE_CHECKING, Callable, Dict, Generator, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Union
+from collections.abc import Callable, Generator
 
 import imaging_server_kit.core._etc as etc
 import imaging_server_kit.core._progress_display as progress_display
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
     import napari
 
 
-def _check_algorithm_available(algorithm: Optional[str], algorithms: List[str]) -> str:
+def _check_algorithm_available(algorithm: str | None, algorithms: list[str]) -> str:
     if algorithm is None:
         if len(algorithms) > 0:
             return algorithms[0]
@@ -34,7 +35,7 @@ def _check_algorithm_available(algorithm: Optional[str], algorithms: List[str]) 
 
 def validate_algorithm(func: Callable) -> Callable:
     @wraps(func)
-    def wrapper(self, algorithm: Optional[str] = None, *args, **kwargs):
+    def wrapper(self, algorithm: str | None = None, *args, **kwargs):
         algorithm: str = _check_algorithm_available(algorithm, self.algorithms)
         return func(self, algorithm, *args, **kwargs)
 
@@ -45,7 +46,7 @@ def merge_result_tile(
     stack: Stack,
     result_tile: Stack,
     params_tile: Stack,
-    params_extent: Optional[Domain],
+    params_extent: Domain | None,
 ) -> None:
     """Merge a result tile (from `run_generator()`) into a stack, in place.
 
@@ -96,11 +97,11 @@ class AlgorithmRunner(ABC):
 
     @property  # type: ignore
     @abstractmethod
-    def algorithms() -> Union[List[str], Tuple[str, ...]]:
+    def algorithms() -> list[str] | tuple[str, ...]:
         """The names of the available algorithms."""
 
     @abstractmethod
-    def info(self, algorithm: Optional[str]) -> None:
+    def info(self, algorithm: str | None) -> None:
         """Open the documentation page of an algorithm in a web browser.
 
         Parameters
@@ -110,7 +111,7 @@ class AlgorithmRunner(ABC):
         """
 
     @abstractmethod
-    def get_parameters(self, algorithm: Optional[str]) -> Dict:
+    def get_parameters(self, algorithm: str | None) -> dict:
         """Get the JSON schema of the parameters of an algorithm.
 
         Parameters
@@ -125,7 +126,7 @@ class AlgorithmRunner(ABC):
         """
 
     @abstractmethod
-    def get_sample(self, algorithm: Optional[str], idx: int = 0) -> Stack:
+    def get_sample(self, algorithm: str | None, idx: int = 0) -> Stack:
         """Get a sample of an algorithm.
 
         Parameters
@@ -143,7 +144,7 @@ class AlgorithmRunner(ABC):
         """
 
     @abstractmethod
-    def get_n_samples(self, algorithm: Optional[str]) -> int:
+    def get_n_samples(self, algorithm: str | None) -> int:
         """Get the number of samples of an algorithm.
 
         Parameters
@@ -158,7 +159,7 @@ class AlgorithmRunner(ABC):
         """
 
     @abstractmethod
-    def is_tileable(self, algorithm: Optional[str]) -> bool:
+    def is_tileable(self, algorithm: str | None) -> bool:
         """Whether an algorithm can be run tile-by-tile.
 
         Parameters
@@ -173,7 +174,7 @@ class AlgorithmRunner(ABC):
         """
 
     @abstractmethod
-    def get_signature_params(self, algorithm: Optional[str]) -> List[str]:
+    def get_signature_params(self, algorithm: str | None) -> list[str]:
         """Get the parameter names of the function of an algorithm, in order.
 
         Parameters
@@ -192,7 +193,7 @@ class AlgorithmRunner(ABC):
         self, algorithm, params_stack: Stack
     ) -> Generator[Stack, None, None]: ...
 
-    def _params_stack(self, algorithm: str, args: Tuple, algo_params: Dict) -> Stack:
+    def _params_stack(self, algorithm: str, args: tuple, algo_params: dict) -> Stack:
         """Resolve the parameters of a run (positional, by name, defaults) into a Stack of layers."""
         # Parameters from the Pydantic model => gives defaults from the {parameters=} definition
         algo_param_defs = self.get_parameters(algorithm)["properties"]
@@ -234,7 +235,7 @@ class AlgorithmRunner(ABC):
         self,
         algorithm: str,
         params_stack: Stack,
-        tiling_ctx: Optional[TilingSpecs] = None,
+        tiling_ctx: TilingSpecs | None = None,
     ):
         """Lower-level generator variant of `run()`.
 
@@ -287,14 +288,14 @@ class AlgorithmRunner(ABC):
     def run(
         self,
         *args,
-        algorithm: Optional[str] = None,
+        algorithm: str | None = None,
         tiled: bool = False,
         tile_size: int = 64,
         tile_overlap: float = 0.0,
         tile_delay: float = 0.0,
         tile_randomize: bool = False,
         stack: Union[Stack, "napari.Viewer"] = None,  # type: ignore
-        domain: Optional[Domain] = None,
+        domain: Domain | None = None,
         **algo_params,
     ) -> Union[Stack, "napari.Viewer"]:
         """Run an algorithm with a set of parameters.

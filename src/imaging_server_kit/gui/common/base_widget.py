@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QProgressBar, QPushButton, QVBoxLayout, QWidget
@@ -19,7 +18,7 @@ class BaseRunnerWidget(QWidget):
     `_list_algorithms()`, and call `_select_first_algorithm()` at the end of their `__init__`.
     """
 
-    def __init__(self, runner: AlgorithmRunner, algorithms: Optional[List[str]] = None):
+    def __init__(self, runner: AlgorithmRunner, algorithms: list[str] | None = None):
         super().__init__()
 
         # Algorithm parameters (dynamic UI)
@@ -90,7 +89,7 @@ class BaseRunnerWidget(QWidget):
         """Show a message to the user."""
         raise NotImplementedError
 
-    def _list_algorithms(self) -> List[str]:
+    def _list_algorithms(self) -> list[str]:
         """Algorithms listed in the dropdown after connecting to a server."""
         return self.runner_widget.runner.algorithms
 

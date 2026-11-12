@@ -1,4 +1,3 @@
-from typing import Optional
 
 from imaging_server_kit.remote.serializer import Serializer
 from imaging_server_kit.types._null import Null
@@ -6,7 +5,7 @@ from imaging_server_kit.types._null import Null
 
 class NullDataSerializer(Serializer):
     @staticmethod
-    def serialize(null: Optional[Null]) -> None:
+    def serialize(null: Null | None) -> None:
         if null is None:
             return
         if null.data is not None:

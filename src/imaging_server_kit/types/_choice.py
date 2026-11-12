@@ -1,4 +1,4 @@
-from typing import List, Literal, Optional, get_args
+from typing import Literal, get_args
 
 from imaging_server_kit.types.layer import Layer
 from imaging_server_kit.core._fmt import truncate
@@ -31,13 +31,13 @@ class Choice(Layer):
     """
 
     kind = "choice"
-    type = Optional[str]
+    type = str | None
 
     def __init__(
         self,
-        data: Optional[str] = None,
+        data: str | None = None,
         name="Choice",
-        items: Optional[List] = None,
+        items: list | None = None,
         required: bool = True,
         default: str = "",
         auto_call: bool = False,

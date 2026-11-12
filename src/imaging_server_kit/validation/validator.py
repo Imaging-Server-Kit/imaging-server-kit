@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import Optional
 from imaging_server_kit.types import Layer
 
 
@@ -13,10 +12,10 @@ class Validator(ABC):
 
     @staticmethod
     @abstractmethod
-    def validate(layer: Optional[Layer]) -> None: ...
+    def validate(layer: Layer | None) -> None: ...
 
 
 class DefaultValidator(Validator):
     @staticmethod
-    def validate(layer: Optional[Layer]) -> None:
+    def validate(layer: Layer | None) -> None:
         pass

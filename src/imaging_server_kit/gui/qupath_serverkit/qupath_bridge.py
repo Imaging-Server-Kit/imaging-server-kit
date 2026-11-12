@@ -4,7 +4,6 @@ Experimental bridge between QuPath and the Imaging Server Kit via QuBaLab.
 Currently, the bridge is implemented for algorithms returning sk.Mask and sk.Boxes objects, but this could be extended in the future.
 """
 
-from typing import Dict, List, Optional, Tuple
 from rich.progress import track
 
 import geojson
@@ -67,9 +66,9 @@ def _check_mask_tiles_for_featurization(mask: np.ndarray) -> int:
     return n_tiles
 
 
-def _merge_features_by_id(features: List[Feature]) -> List[Feature]:
+def _merge_features_by_id(features: list[Feature]) -> list[Feature]:
     """Merge features sharing the same `Detection ID` into a single (Multi)Polygon feature."""
-    groups: Dict[int, List[Feature]] = {}
+    groups: dict[int, list[Feature]] = {}
     for f in features:
         groups.setdefault(f["properties"]["Detection ID"], []).append(f)
 
@@ -82,7 +81,7 @@ def _merge_features_by_id(features: List[Feature]) -> List[Feature]:
     return merged
 
 
-def _mask2detections(mask: sk.Mask) -> List[Feature]:
+def _mask2detections(mask: sk.Mask) -> list[Feature]:
     """Convert a Mask object to a list of GeoJson features for QuPath."""
     if mask.meta is None:
         return []
@@ -182,7 +181,7 @@ def _mask2detections(mask: sk.Mask) -> List[Feature]:
     return detections
 
 
-def _boxes2detections(boxes: sk.Boxes) -> List[Feature]:
+def _boxes2detections(boxes: sk.Boxes) -> list[Feature]:
     """Convert a Boxes object to a list of GeoJson features for QuPath."""
     detections = []
 
@@ -224,7 +223,7 @@ def _boxes2detections(boxes: sk.Boxes) -> List[Feature]:
 
 def if_compatible_get_qupath_schema(
     runner: AlgorithmRunner, algorithm: str
-) -> Tuple[Dict, str]:
+) -> tuple[dict, str]:
     """Check if an algorithm is compatible with a QuPath run (= single image as input + no masks, points, etc.)."""
     schema = runner.get_parameters(algorithm)
     params = schema["properties"]
@@ -277,10 +276,10 @@ class QuPathBridge:
         self.gateway = qp.create_gateway(auth_token=token, port=port)
         self.server = QuPathServer(self.gateway)
 
-    def get_annotations(self) -> List[geojson.Feature]:
+    def get_annotations(self) -> list[geojson.Feature]:
         return qp.get_objects(object_type=ObjectType.ANNOTATION, converter="geojson")  # type: ignore
 
-    def get_annotation_names(self, annotations: List[geojson.Feature]) -> List[str]:
+    def get_annotation_names(self, annotations: list[geojson.Feature]) -> list[str]:
         cls_names = []
         for ann in annotations:
             if ann.classification is not None:
@@ -295,7 +294,7 @@ class QuPathBridge:
         return cls_names
 
     def get_annotations_by_class_name(
-        self, annotations: List[geojson.Feature], cls_name: str
+        self, annotations: list[geojson.Feature], cls_name: str
     ):
         qp_image_roi_annotations = []
         for ann in annotations:
@@ -327,9 +326,9 @@ class QuPathBridge:
     def run(
         self,
         runner: AlgorithmRunner,
-        annotation: Optional[geojson.Feature] = None,
-        algorithm_name: Optional[str] = None,
-        tiling_ctx: Optional[TilingSpecs] = None,
+        annotation: geojson.Feature | None = None,
+        algorithm_name: str | None = None,
+        tiling_ctx: TilingSpecs | None = None,
         **algo_params,
     ):
         """

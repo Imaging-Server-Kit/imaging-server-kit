@@ -6,7 +6,7 @@ This module does not depend on QuBaLab, so it can be used and tested without QuP
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Dict, Iterator, List, Sequence, Tuple
+from collections.abc import Iterator, Sequence
 
 import geojson
 import numpy as np
@@ -32,7 +32,7 @@ def _to_geojson(geom: BaseGeometry):
 
 def _label_shapes(
     segmentation_mask: np.ndarray, offset: Sequence[float]
-) -> Iterator[Tuple[BaseGeometry, int]]:
+) -> Iterator[tuple[BaseGeometry, int]]:
     """Yield a (polygon, label) pair for each 4-connected component of each non-zero label.
 
     Polygons follow pixel edges (pixel (r, c) covers [c, c+1] x [r, r+1]) and include holes as interior rings.
@@ -62,8 +62,8 @@ def _label_shapes(
 
 
 def _rasterize(
-    features: List[Feature],
-    image_shape: Tuple,
+    features: list[Feature],
+    image_shape: tuple,
     value_key: str,
     offset: Sequence[float],
 ) -> np.ndarray:
@@ -83,7 +83,7 @@ def _rasterize(
 
 def mask2features(
     segmentation_mask: np.ndarray, offset: Sequence[float] = (0, 0)
-) -> List[Feature]:
+) -> list[Feature]:
     """Convert a semantic segmentation mask to GeoJSON features.
 
     One feature is created per 4-connected component of each class. Holes are kept as interior rings.
@@ -111,7 +111,7 @@ def mask2features(
 
 
 def features2mask(
-    features: List[Feature], image_shape: Tuple, offset: Sequence[float] = (0, 0)
+    features: list[Feature], image_shape: tuple, offset: Sequence[float] = (0, 0)
 ) -> np.ndarray:
     """Convert GeoJSON features to a semantic segmentation mask (inverse of `mask2features`).
 
@@ -130,7 +130,7 @@ def features2mask(
 
 def instance_mask2features(
     segmentation_mask: np.ndarray, offset: Sequence[float] = (0, 0)
-) -> List[Feature]:
+) -> list[Feature]:
     """Convert an instance segmentation mask to GeoJSON features.
 
     One feature is created per label. Holes are kept as interior rings, and disconnected parts
@@ -145,7 +145,7 @@ def instance_mask2features(
     -------
     A list of (Multi)Polygon features with properties `Detection ID` (the label) and `Class` (always 1), sorted by label.
     """
-    parts: Dict[int, List[BaseGeometry]] = defaultdict(list)
+    parts: dict[int, list[BaseGeometry]] = defaultdict(list)
     for geom, label in _label_shapes(segmentation_mask, offset):
         parts[label].append(geom)
 
@@ -163,7 +163,7 @@ def instance_mask2features(
 
 
 def features2instance_mask(
-    features: List[Feature], image_shape: Tuple, offset: Sequence[float] = (0, 0)
+    features: list[Feature], image_shape: tuple, offset: Sequence[float] = (0, 0)
 ) -> np.ndarray:
     """Convert GeoJSON features to an instance segmentation mask (inverse of `instance_mask2features`).
 

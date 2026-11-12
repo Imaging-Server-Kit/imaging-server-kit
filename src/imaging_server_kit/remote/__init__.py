@@ -1,4 +1,4 @@
-from typing import Callable, Union
+from collections.abc import Callable
 
 from imaging_server_kit.core.algorithm import Algorithm
 from imaging_server_kit.core.multialgo import MultiAlgorithm
@@ -8,7 +8,7 @@ from .client import Client
 
 
 def serve(
-    algorithm: Union[Algorithm, MultiAlgorithm, Callable], *args, **kwargs
+    algorithm: Algorithm | MultiAlgorithm | Callable, *args, **kwargs
 ) -> None:
     """Serve an algorithm, algorithm collection, or plain Python function over HTTP.
 

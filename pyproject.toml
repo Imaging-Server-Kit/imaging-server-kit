@@ -91,3 +91,10 @@ filterwarnings = [
     # Ignore warnings from skimage's `map_array` with NumPy >= 2.5 (raised inside skimage, not our code)
     "ignore:Setting the shape on a NumPy array:DeprecationWarning:skimage",
 ]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+# Modern typing syntax: builtin generics, `X | None`, `collections.abc`.
+select = ["UP006", "UP007", "UP035", "UP045"]

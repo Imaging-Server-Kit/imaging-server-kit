@@ -1,4 +1,3 @@
-from typing import Dict, List, Type
 
 from imaging_server_kit.core.tiling import TileMeta
 from imaging_server_kit.types import Layer, layer_factory
@@ -11,7 +10,7 @@ from imaging_server_kit.merge._mask_merger import (
 )
 from imaging_server_kit.merge._object_merger import ObjectMerger
 
-LAYER_MERGERS: Dict[str, Dict[str, Type[Merger]]] = {
+LAYER_MERGERS: dict[str, dict[str, type[Merger]]] = {
     "image": {"default": ImageTileOverlapMerger},
     "mask": {
         "default": MaskOverrideMerger,
@@ -73,7 +72,7 @@ class LayerMerger:
             merger.on_last_merge(receiving_layer, incoming_layer)
 
 
-def merge_layers(layers: List[Layer]) -> Layer:
+def merge_layers(layers: list[Layer]) -> Layer:
     """Merge a list of data layers of the same kind into a new layer.
 
     The layers are merged as successive tiles, following the merging strategy of the

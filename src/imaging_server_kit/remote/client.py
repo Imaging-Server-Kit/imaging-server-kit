@@ -3,7 +3,6 @@ Client interface for the Imaging Server Kit.
 """
 
 import webbrowser
-from typing import Dict, List, Optional, Tuple, Union
 from urllib.parse import urljoin
 
 import requests
@@ -58,7 +57,7 @@ class Client(AlgorithmRunner):
     >>> results = client.run(image, threshold=100)
     """
 
-    def __init__(self, server_url: Optional[str] = None, name: str = "client") -> None:
+    def __init__(self, server_url: str | None = None, name: str = "client") -> None:
         self.server_url = server_url
         self._algorithms = []
         if server_url:
@@ -70,19 +69,19 @@ class Client(AlgorithmRunner):
         return self._name
 
     @property
-    def algorithms(self) -> Union[List[str], Tuple[str, ...]]:
+    def algorithms(self) -> list[str] | tuple[str, ...]:
         return self._algorithms
 
     @algorithms.setter
-    def algorithms(self, algorithms: Union[List[str], Tuple[str, ...]]):
+    def algorithms(self, algorithms: list[str] | tuple[str, ...]):
         self._algorithms = algorithms
 
     @property
-    def server_url(self) -> Optional[str]:
+    def server_url(self) -> str | None:
         return self._server_url
 
     @server_url.setter
-    def server_url(self, server_url: Optional[str]):
+    def server_url(self, server_url: str | None):
         self._server_url = server_url
 
     def connect(self, server_url: str) -> None:
@@ -99,18 +98,18 @@ class Client(AlgorithmRunner):
         self.algorithms = json_response.get("algorithms")
 
     @validate_algorithm
-    def info(self, algorithm: Optional[str] = None):
+    def info(self, algorithm: str | None = None):
         webbrowser.open(f"{self.server_url}/{algorithm}/info")
 
     @validate_algorithm
-    def get_parameters(self, algorithm: Optional[str] = None) -> Dict:
+    def get_parameters(self, algorithm: str | None = None) -> dict:
         endpoint = f"{self.server_url}/{algorithm}/parameters"
         return self._access_algo_get_endpoint(endpoint)
 
     @validate_algorithm
     def get_sample(
-        self, algorithm: Optional[str] = None, idx: int = 0
-    ) -> Optional[Stack]:
+        self, algorithm: str | None = None, idx: int = 0
+    ) -> Stack | None:
         n_samples = self.get_n_samples(algorithm)
         if n_samples == 0:
             return
@@ -125,21 +124,21 @@ class Client(AlgorithmRunner):
         return sample_stack
 
     @validate_algorithm
-    def get_n_samples(self, algorithm: Optional[str] = None) -> int:
+    def get_n_samples(self, algorithm: str | None = None) -> int:
         endpoint = f"{self.server_url}/{algorithm}/n_samples"
         json_response = self._access_algo_get_endpoint(endpoint)
         n_samples = json_response.get("n_samples")
         return n_samples
 
     @validate_algorithm
-    def is_tileable(self, algorithm: Optional[str] = None) -> bool:
+    def is_tileable(self, algorithm: str | None = None) -> bool:
         endpoint = f"{self.server_url}/{algorithm}/tileable"
         json_response = self._access_algo_get_endpoint(endpoint)
         is_tileable = json_response.get("tileable")
         return is_tileable
 
     @validate_algorithm
-    def get_signature_params(self, algorithm: Optional[str] = None) -> List[str]:
+    def get_signature_params(self, algorithm: str | None = None) -> list[str]:
         endpoint = f"{self.server_url}/{algorithm}/signature"
         return self._access_algo_get_endpoint(endpoint)
 

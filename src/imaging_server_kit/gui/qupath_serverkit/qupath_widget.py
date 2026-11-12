@@ -1,5 +1,5 @@
 from functools import partial
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Optional
 
 from napari_toolkit.containers.collapsible_groupbox import QCollapsibleGroupBox
 from qtpy.QtWidgets import (
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     import napari
 
 
-def _qupath_compabile_algos(runner: AlgorithmRunner) -> List[str]:
+def _qupath_compabile_algos(runner: AlgorithmRunner) -> list[str]:
     """Select algorithms from a runner which are Qupath-compatible."""
     compatible_algos = []
     for algo in runner.algorithms:
@@ -218,5 +218,5 @@ class QuPathWidget(BaseRunnerWidget):
     def _log(self, message: str, warning: bool = False) -> None:
         self.logger.log(message)
 
-    def _list_algorithms(self) -> List[str]:
+    def _list_algorithms(self) -> list[str]:
         return _qupath_compabile_algos(runner=self.runner_widget.runner)

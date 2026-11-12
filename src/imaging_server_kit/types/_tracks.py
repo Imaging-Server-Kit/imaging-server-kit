@@ -1,4 +1,3 @@
-from typing import List, Optional
 import numpy as np
 
 from imaging_server_kit.core.domain import Domain
@@ -28,10 +27,10 @@ class Tracks(_ObjectsLayer):
 
     def __init__(
         self,
-        data: Optional[np.ndarray] = None,
+        data: np.ndarray | None = None,
         name="Tracks",
         description="Input tracks (2D, 3D)",
-        dimensionality: Optional[List[int]] = None,
+        dimensionality: list[int] | None = None,
         **kwargs,
     ):
         super().__init__(
@@ -55,7 +54,7 @@ class Tracks(_ObjectsLayer):
     def _bounds_coords(self, data: np.ndarray) -> np.ndarray:
         return data[:, 1:]
 
-    def _zeros_in(self, domain: Optional[Domain]) -> Optional[np.ndarray]:
+    def _zeros_in(self, domain: Domain | None) -> np.ndarray | None:
         """Initialize zero-valued data in a given domain."""
         if domain is not None:
             # Empty tracks: an ID column followed by the coordinates [T, (Z), Y, X]

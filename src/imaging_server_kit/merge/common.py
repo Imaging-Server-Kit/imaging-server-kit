@@ -1,5 +1,5 @@
 import math
-from typing import Iterable, Optional, Sequence, Tuple
+from collections.abc import Iterable, Sequence
 
 import numpy as np
 
@@ -9,8 +9,8 @@ from imaging_server_kit.types.layer import Layer
 
 
 def _slices_from_origin(
-    layer: Layer, origin: Sequence[float], channel_axis: Optional[int]
-) -> Tuple[slice, ...]:
+    layer: Layer, origin: Sequence[float], channel_axis: int | None
+) -> tuple[slice, ...]:
     """Slices covering the layer's extent, in an array whose first pixel is at `origin` (global coordinates)."""
     cmin_rounded = [math.floor(v - p) for v, p in zip(layer.coords_min, origin)]
     cmax_rounded = [math.ceil(v - p) for v, p in zip(layer.coords_max, origin)]
@@ -19,7 +19,7 @@ def _slices_from_origin(
 
 def prepare_canvas(
     receiving_layer: Layer, incoming_layer: Layer, dtype, copy_data: bool
-) -> Tuple[np.ndarray, Tuple[slice, ...]]:
+) -> tuple[np.ndarray, tuple[slice, ...]]:
     """Array into which `incoming_layer` is merged, and the slices where it goes.
 
     If the incoming layer extends beyond the receiving layer, a zero-filled canvas of `dtype` covering both

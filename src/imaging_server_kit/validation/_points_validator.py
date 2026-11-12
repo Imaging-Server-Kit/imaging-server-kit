@@ -1,5 +1,4 @@
 
-from typing import Optional
 
 import numpy as np
 
@@ -9,7 +8,7 @@ from imaging_server_kit.types._points import Points
 
 class PointsValidator(Validator):
     @staticmethod
-    def validate(points: Optional[Points]) -> None:
+    def validate(points: Points | None) -> None:
         if points is None:
             return
         

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional, Tuple
 import numpy as np
 
 from imaging_server_kit.core.domain import Domain
@@ -18,13 +17,13 @@ class _ArrayLayer(Layer):
     _zeros_dtype = np.float32
 
     @property
-    def channel_axis(self) -> Optional[int]:
+    def channel_axis(self) -> int | None:
         if self.meta:
             if self.meta["channel_axis"] is not None:
                 return self.meta["channel_axis"]
 
     @property
-    def _bounds(self) -> Optional[Tuple]:
+    def _bounds(self) -> tuple | None:
         """Data bounds in local coordinates."""
         if self._data is None:
             return
@@ -87,7 +86,7 @@ class _ArrayLayer(Layer):
 
         return layer_selection
 
-    def _zeros_in(self, domain: Optional[Domain]) -> Optional[np.ndarray]:
+    def _zeros_in(self, domain: Domain | None) -> np.ndarray | None:
         """Initialize zero-valued data in a given domain."""
         if domain is not None:
             if domain.size is not None:
@@ -107,7 +106,7 @@ class _ArrayLayer(Layer):
 
         self._erase(slices_with_channel)
 
-    def _erase(self, slices_with_channel: Tuple[slice, ...]) -> None:
+    def _erase(self, slices_with_channel: tuple[slice, ...]) -> None:
         """Set the data to zero in the given slices (on a copy of the data)."""
         new_data = self.data.copy()
         new_data[slices_with_channel] = 0

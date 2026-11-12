@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import List, Optional
 import numpy as np
 
 from imaging_server_kit.types._objects import _ObjectsLayer
@@ -33,10 +32,10 @@ class Boxes(_ObjectsLayer):
 
     def __init__(
         self,
-        data: Optional[np.ndarray] = None,
+        data: np.ndarray | None = None,
         name="Boxes",
         description="Bounding boxes",
-        dimensionality: Optional[List[int]] = None,
+        dimensionality: list[int] | None = None,
         **kwargs,
     ):
         super().__init__(

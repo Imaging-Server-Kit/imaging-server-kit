@@ -1,5 +1,4 @@
 import warnings
-from typing import Dict, List, Optional
 
 from imaging_server_kit.core.stack import Stack
 from imaging_server_kit.core.runner import AlgorithmRunner, validate_algorithm
@@ -30,10 +29,10 @@ class MultiAlgorithm(AlgorithmRunner):
         The names of the algorithms in the collection.
     """
 
-    def __init__(self, algorithms: List[Algorithm], name: str = "algorithms"):
+    def __init__(self, algorithms: list[Algorithm], name: str = "algorithms"):
         self._name = name
 
-        self._algorithms_dict: Dict[str, Algorithm] = {}
+        self._algorithms_dict: dict[str, Algorithm] = {}
         for sk_algo in algorithms:
             if sk_algo.name in self._algorithms_dict:
                 warnings.warn(
@@ -47,37 +46,37 @@ class MultiAlgorithm(AlgorithmRunner):
         return self._name
 
     @property
-    def algorithms_dict(self) -> Dict[str, Algorithm]:
+    def algorithms_dict(self) -> dict[str, Algorithm]:
         return self._algorithms_dict
 
     @property
-    def algorithms(self) -> List[str]:
+    def algorithms(self) -> list[str]:
         return list(self.algorithms_dict.keys())
 
     @validate_algorithm
-    def info(self, algorithm: Optional[str] = None):
+    def info(self, algorithm: str | None = None):
         return self.algorithms_dict[algorithm].info(algorithm)  # type: ignore
 
     @validate_algorithm
-    def get_parameters(self, algorithm: Optional[str] = None) -> Dict:
+    def get_parameters(self, algorithm: str | None = None) -> dict:
         return self.algorithms_dict[algorithm].get_parameters(algorithm)  # type: ignore
 
     @validate_algorithm
     def get_sample(
-        self, algorithm: Optional[str] = None, idx: int = 0
-    ) -> Optional[Stack]:
+        self, algorithm: str | None = None, idx: int = 0
+    ) -> Stack | None:
         return self.algorithms_dict[algorithm].get_sample(algorithm, idx=idx)  # type: ignore
 
     @validate_algorithm
-    def get_n_samples(self, algorithm: Optional[str] = None) -> int:
+    def get_n_samples(self, algorithm: str | None = None) -> int:
         return self.algorithms_dict[algorithm].get_n_samples(algorithm)  # type: ignore
 
     @validate_algorithm
-    def is_tileable(self, algorithm: Optional[str] = None) -> bool:
+    def is_tileable(self, algorithm: str | None = None) -> bool:
         return self.algorithms_dict[algorithm].is_tileable(algorithm)  # type: ignore
 
     @validate_algorithm
-    def get_signature_params(self, algorithm: Optional[str] = None) -> List[str]:
+    def get_signature_params(self, algorithm: str | None = None) -> list[str]:
         return self.algorithms_dict[algorithm].get_signature_params(algorithm)
 
     @validate_algorithm
@@ -89,7 +88,7 @@ class MultiAlgorithm(AlgorithmRunner):
             yield stack
 
 
-def combine(algorithms: List[Algorithm], name: str = "algorithms") -> MultiAlgorithm:
+def combine(algorithms: list[Algorithm], name: str = "algorithms") -> MultiAlgorithm:
     """Combine algorithms, or plain Python functions, into a collection.
 
     Parameters

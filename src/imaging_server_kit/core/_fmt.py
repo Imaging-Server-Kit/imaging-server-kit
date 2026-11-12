@@ -1,6 +1,7 @@
 """Small formatting helpers used by the `__repr__` / `__str__` methods of public classes."""
 
-from typing import Any, Optional, Sequence
+from typing import Any
+from collections.abc import Sequence
 
 
 def fmt_num(value: Any) -> str:
@@ -16,14 +17,14 @@ def fmt_num(value: Any) -> str:
     return f"{value:.4g}"
 
 
-def fmt_tuple(values: Optional[Sequence]) -> str:
+def fmt_tuple(values: Sequence | None) -> str:
     """Format a sequence of numbers as a compact tuple, e.g. (0.0, 512.0) -> '(0, 512)'."""
     if values is None:
         return "None"
     return f"({', '.join(fmt_num(v) for v in values)})"
 
 
-def fmt_slices(coords_min: Optional[Sequence], coords_max: Optional[Sequence]) -> str:
+def fmt_slices(coords_min: Sequence | None, coords_max: Sequence | None) -> str:
     """Format an extent in slice notation, e.g. '[0:512, 100:356]'."""
     if coords_min is None or coords_max is None:
         return "undefined"

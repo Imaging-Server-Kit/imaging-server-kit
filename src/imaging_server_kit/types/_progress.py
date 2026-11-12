@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
 
 from imaging_server_kit.core import _progress_display as progress_display
 from imaging_server_kit.types.layer import Layer
@@ -30,12 +29,12 @@ class Progress(Layer):
     """
 
     kind = "progress"
-    type = Optional[int]
+    type = int | None
 
     def __init__(
         self,
-        data: Optional[int] = None,
-        max_val: Optional[int] = 1,
+        data: int | None = None,
+        max_val: int | None = 1,
         name="Progress",
         **kwargs,
     ):

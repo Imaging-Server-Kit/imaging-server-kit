@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Generator, List, Optional, Tuple, Union
+from collections.abc import Generator
 
 from imaging_server_kit.merge.layer_merger import LayerMerger
 from imaging_server_kit.types import Layer
@@ -52,11 +52,11 @@ class Stack:
 
     def __init__(
         self,
-        layers: Optional[List[Layer]] = None,
-        tile_meta: Optional[TileMeta] = None,
-        position: Optional[Tuple] = None,
+        layers: list[Layer] | None = None,
+        tile_meta: TileMeta | None = None,
+        position: tuple | None = None,
     ):
-        self._layers: List[Layer] = []
+        self._layers: list[Layer] = []
         if layers is not None:
             for layer in layers:
                 self.add(layer)
@@ -101,7 +101,7 @@ class Stack:
     def __iter__(self):
         return iter(self.layers)
 
-    def __getitem__(self, key) -> Union[Layer, List[Layer]]:
+    def __getitem__(self, key) -> Layer | list[Layer]:
         # Stacks have a `layers` dimension (first dimension)
         # so we index as [Layer, Dim0, Dim1, .., DimN]
         if not isinstance(key, tuple):
@@ -124,7 +124,7 @@ class Stack:
         return extract.layers[layer_key]
 
     @property
-    def layers(self) -> List[Layer]:
+    def layers(self) -> list[Layer]:
         return self._layers
 
     @property
@@ -140,31 +140,31 @@ class Stack:
             l.tile_meta = value
 
     @property
-    def extent(self) -> Optional[Domain]:
+    def extent(self) -> Domain | None:
         return merge_domains(domains=[l.extent for l in self.layers])
 
     @property
-    def ndim(self) -> Optional[int]:
+    def ndim(self) -> int | None:
         if self.extent is not None:
             return self.extent.ndim
 
     @property
-    def size(self) -> Optional[Union[Tuple, List]]:
+    def size(self) -> tuple | list | None:
         if self.extent is not None:
             return self.extent.size
 
     @property
-    def coords_min(self) -> Optional[Tuple]:
+    def coords_min(self) -> tuple | None:
         if self.extent is not None:
             return self.extent.coords_min
 
     @property
-    def coords_max(self) -> Optional[Tuple]:
+    def coords_max(self) -> tuple | None:
         if self.extent is not None:
             return self.extent.coords_max
 
     @property
-    def position(self) -> Optional[Tuple]:
+    def position(self) -> tuple | None:
         if self._position is not None:
             return self._position
 
@@ -175,7 +175,7 @@ class Stack:
                 return tuple([0] * ndim)
 
     @position.setter
-    def position(self, value: Optional[Tuple]):
+    def position(self, value: tuple | None):
         self._position = value
 
         # Setting the position of the stack can set or offset the positions of the layers
@@ -215,8 +215,8 @@ class Stack:
 
     def merge(
         self,
-        stack: Optional[Stack],
-        reinitialize_domain: Optional[Domain] = None,
+        stack: Stack | None,
+        reinitialize_domain: Domain | None = None,
     ) -> None:
         """Merge another stack into this one, in place.
 
@@ -260,7 +260,7 @@ class Stack:
 
         self._post_merge(receiving_layers)
 
-    def _post_merge(self, receiving_layers: List[Layer]):
+    def _post_merge(self, receiving_layers: list[Layer]):
         """Event triggered after a layer is merged into the stack."""
         # Layers such as notifications and progress bars are shown in the terminal here,
         # once per merged result (subclasses, e.g. for Napari, display them differently).
@@ -285,7 +285,7 @@ class Stack:
         """Event triggered after a layer is removed from the stack."""
         pass
 
-    def read(self, name: str) -> Optional[Layer]:
+    def read(self, name: str) -> Layer | None:
         """Get a layer by name.
 
         Parameters
@@ -317,7 +317,7 @@ class Stack:
         """
         return Stack(layers=[l.select(domain=domain._copy()) for l in self.layers])
 
-    def _resolve_layer_name(self, kind: str, name: Optional[str] = None) -> str:
+    def _resolve_layer_name(self, kind: str, name: str | None = None) -> str:
         # Make sure layer has a name
         if name is None:
             name = kind.capitalize()
@@ -334,7 +334,7 @@ class Stack:
 
 
 def generate_stack_tiles(
-    stack: Stack, ctx: Optional[TilingSpecs]
+    stack: Stack, ctx: TilingSpecs | None
 ) -> Generator[Stack, None, None]:
     """Split a stack into tiles (a single, unrestricted tile if `ctx` is None)."""
     if ctx is None:

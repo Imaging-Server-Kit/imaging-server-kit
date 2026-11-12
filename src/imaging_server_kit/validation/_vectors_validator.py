@@ -1,4 +1,3 @@
-from typing import Optional
 
 import numpy as np
 
@@ -8,7 +7,7 @@ from imaging_server_kit.types._vectors import Vectors
 
 class VectorsValidator(Validator):
     @staticmethod
-    def validate(vectors: Optional[Vectors]) -> None:
+    def validate(vectors: Vectors | None) -> None:
         if vectors is None:
             return
 

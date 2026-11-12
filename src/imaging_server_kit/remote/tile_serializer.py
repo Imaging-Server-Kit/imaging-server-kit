@@ -1,4 +1,3 @@
-from typing import Dict, Optional
 
 from imaging_server_kit.core.tiling import TileMeta
 from imaging_server_kit.remote.serializer import Serializer
@@ -7,13 +6,13 @@ from imaging_server_kit.types.layer import Layer
 
 class TileMetaSerializer(Serializer):
     @staticmethod
-    def serialize(layer: Optional[Layer]) -> Optional[Dict]:
+    def serialize(layer: Layer | None) -> dict | None:
         if layer is not None:
             if layer.tile_meta is not None:
                 return layer.tile_meta.serialize()
 
     @staticmethod
-    def deserialize(serialized_data: Optional[Dict]) -> TileMeta:
+    def deserialize(serialized_data: dict | None) -> TileMeta:
         if serialized_data is not None:
             return TileMeta(**serialized_data)
         else:

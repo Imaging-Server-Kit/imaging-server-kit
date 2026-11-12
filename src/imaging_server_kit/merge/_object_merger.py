@@ -1,4 +1,3 @@
-from typing import Dict, Union
 
 import numpy as np
 
@@ -11,11 +10,11 @@ from imaging_server_kit.core.domain import merge_domains
 
 
 def _merge_meta(
-    incoming_meta_val: Union[Dict, np.ndarray],
-    receiving_meta_val: Union[Dict, np.ndarray],
+    incoming_meta_val: dict | np.ndarray,
+    receiving_meta_val: dict | np.ndarray,
     n_objects_incoming: int,
-) -> Union[Dict, np.ndarray]:
-    if isinstance(incoming_meta_val, Dict):
+) -> dict | np.ndarray:
+    if isinstance(incoming_meta_val, dict):
         return {
             k: _merge_meta(v, receiving_meta_val.get(k), n_objects_incoming)
             for k, v in incoming_meta_val.items()
@@ -31,8 +30,8 @@ def _merge_meta(
 
 
 def merge_meta_tile(
-    incoming_meta: Dict, receiving_meta: Dict, n_objects_incoming: int
-) -> Dict:
+    incoming_meta: dict, receiving_meta: dict, n_objects_incoming: int
+) -> dict:
     return {
         k: _merge_meta(incoming_meta_val, receiving_meta.get(k), n_objects_incoming)
         for k, incoming_meta_val in incoming_meta.items()
@@ -43,8 +42,8 @@ def merge_meta_tile(
 class ObjectMerger(DefaultMerger):
     def merge(
         self,
-        receiving_layer: Union[Points, Vectors, Boxes],
-        incoming_layer: Union[Points, Vectors, Boxes],
+        receiving_layer: Points | Vectors | Boxes,
+        incoming_layer: Points | Vectors | Boxes,
     ) -> None:
         if (incoming_layer.data is None) or (incoming_layer.ndim is None):
             return

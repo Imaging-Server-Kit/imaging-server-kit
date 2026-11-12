@@ -1,5 +1,4 @@
 
-from typing import Optional
 
 import numpy as np
 
@@ -9,7 +8,7 @@ from imaging_server_kit.types._boxes import Boxes
 
 class BoxesValidator(Validator):
     @staticmethod
-    def validate(boxes: Optional[Boxes]) -> None:
+    def validate(boxes: Boxes | None) -> None:
         if boxes is None:
             return
         

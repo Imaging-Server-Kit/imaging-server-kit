@@ -1,6 +1,5 @@
 import warnings
 import math
-from typing import Dict, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -80,10 +79,10 @@ class InstanceTileTracker:
         self.F = []
 
         # Label mapping (input labels => resolved labels), built on first use by self._mapping_arrays()
-        self._mapping: Optional[Tuple[np.ndarray, np.ndarray]] = None
+        self._mapping: tuple[np.ndarray, np.ndarray] | None = None
 
     def add_N_to_tile(
-        self, labels: np.ndarray, features: Optional[Dict] = None
+        self, labels: np.ndarray, features: dict | None = None
     ) -> np.ndarray:
         # Important - copy to avoid mutating the original array. We use uint32 so that
         # offsetting the labels by N cannot overflow the input dtype (e.g. uint16).
@@ -103,7 +102,7 @@ class InstanceTileTracker:
 
         return labels
 
-    def _mapping_arrays(self) -> Tuple[np.ndarray, np.ndarray]:
+    def _mapping_arrays(self) -> tuple[np.ndarray, np.ndarray]:
         """Input and output label values mapping each label to its connected component in the graph."""
         if self._mapping is None:
             self.G.add_nodes_from(range(1, self.N + 1))
@@ -124,12 +123,12 @@ class InstanceTileTracker:
 
         return map_array(arr, out=arr, input_vals=input_vals, output_vals=output_vals)
 
-    def current_features(self) -> Dict:
+    def current_features(self) -> dict:
         """Features registered so far, matching the labels of the merged mask before it is resolved."""
         df = pd.concat(self.F, ignore_index=True)
         return {c: df[c].values for c in df.columns}
 
-    def resolve_features(self, old_unique_labels: np.ndarray) -> Dict:
+    def resolve_features(self, old_unique_labels: np.ndarray) -> dict:
         input_vals, output_vals = self._mapping_arrays()
 
         # Tiles missing a feature column get NaN values for it
@@ -165,7 +164,7 @@ def unique_positive(labels: np.ndarray) -> np.ndarray:
     return np.unique(labels[labels > 0])
 
 
-def overlap_border_mask(layer: Mask) -> Optional[np.ndarray]:
+def overlap_border_mask(layer: Mask) -> np.ndarray | None:
     """Returns a boolean array selecting the rectangular region overalpping with other tiles."""
 
     # If unspecified, overlap defaults to zero
@@ -190,10 +189,10 @@ def overlap_border_mask(layer: Mask) -> Optional[np.ndarray]:
     return mask == 1
 
 
-def clean_mask_layer_features(mask: Mask) -> Optional[Dict]:
+def clean_mask_layer_features(mask: Mask) -> dict | None:
     """Features of the mask with a `label` column, keeping only the 1D arrays of the same length (one value per label)."""
     features = mask.meta.get("features")
-    if not isinstance(features, Dict) or ("label" not in features):
+    if not isinstance(features, dict) or ("label" not in features):
         return
 
     labels_arr = np.asarray(features["label"])

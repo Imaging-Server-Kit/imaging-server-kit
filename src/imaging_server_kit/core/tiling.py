@@ -6,22 +6,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import time
-from typing import Dict, Generator, List, Optional, Tuple, Union
+from collections.abc import Generator
 import numpy as np
 
 from imaging_server_kit.core.domain import Domain
 from imaging_server_kit.core._fmt import fmt_tuple
 
 
-def _fmt_flags(flags: Tuple) -> str:
+def _fmt_flags(flags: tuple) -> str:
     """Format a tuple of booleans compactly, e.g. (True, False) -> '(T, F)'."""
     return f"({', '.join('T' if f else 'F' for f in flags)})"
 
 
 @dataclass
 class TilingSpecs:
-    tile_size: Union[int, Tuple, List] = 64
-    tile_overlap: Union[float, Tuple, List] = 0.0
+    tile_size: int | tuple | list = 64
+    tile_overlap: float | tuple | list = 0.0
     tile_randomize: bool = False
     tile_delay: float = 0.0
 
@@ -47,11 +47,11 @@ class TileMeta:
 
     def __init__(
         self,
-        tile_idx: Optional[int] = None,
-        n_tiles: Optional[int] = None,
-        first_tile: Optional[Union[Tuple, List]] = None,
-        last_tile: Optional[Union[Tuple, List]] = None,
-        overlap_px: Optional[Union[Tuple, List]] = None,
+        tile_idx: int | None = None,
+        n_tiles: int | None = None,
+        first_tile: tuple | list | None = None,
+        last_tile: tuple | list | None = None,
+        overlap_px: tuple | list | None = None,
     ):
         self.tile_idx = 0 if tile_idx is None else tile_idx
         self.n_tiles = 1 if n_tiles is None else n_tiles
@@ -73,30 +73,30 @@ class TileMeta:
         return f"TileMeta({', '.join(parts)})"
 
     @property
-    def overlap_px(self) -> Optional[Tuple]:
+    def overlap_px(self) -> tuple | None:
         if self._overlap_px is not None:
             return tuple(self._overlap_px)
 
     @overlap_px.setter
-    def overlap_px(self, value: Optional[Tuple]):
+    def overlap_px(self, value: tuple | None):
         self._overlap_px = value
 
     @property
-    def first_tile(self) -> Optional[Tuple]:
+    def first_tile(self) -> tuple | None:
         if self._first_tile is not None:
             return tuple(self._first_tile)
 
     @first_tile.setter
-    def first_tile(self, value: Optional[Tuple]):
+    def first_tile(self, value: tuple | None):
         self._first_tile = value
 
     @property
-    def last_tile(self) -> Optional[Tuple]:
+    def last_tile(self) -> tuple | None:
         if self._last_tile is not None:
             return tuple(self._last_tile)
 
     @last_tile.setter
-    def last_tile(self, value: Optional[Tuple]):
+    def last_tile(self, value: tuple | None):
         self._last_tile = value
 
     @property
@@ -107,7 +107,7 @@ class TileMeta:
     def is_last_tile(self) -> bool:
         return self.tile_idx == self.n_tiles - 1
 
-    def serialize(self) -> Dict:
+    def serialize(self) -> dict:
         return {
             "tile_idx": self.tile_idx,
             "n_tiles": self.n_tiles,
@@ -121,13 +121,13 @@ class TileMeta:
 
 
 def _valid_tile_size(
-    tile_size: Union[int, Tuple, List], bounds: Union[Tuple, List]
+    tile_size: int | tuple | list, bounds: tuple | list
 ) -> bool:
     """Validates that the tile size is positive and compatible with the pixel bounds."""
     if isinstance(tile_size, int):
         if tile_size <= 0:
             return False
-    elif isinstance(tile_size, (List, Tuple)):
+    elif isinstance(tile_size, (list, tuple)):
         if len(tile_size) != len(bounds):
             return False
         for t in tile_size:
@@ -137,13 +137,13 @@ def _valid_tile_size(
 
 
 def _valid_overlap(
-    overlap: Union[float, Tuple, List], bounds: Union[Tuple, List]
+    overlap: float | tuple | list, bounds: tuple | list
 ) -> bool:
     """Validate that the overlap is in the range [0-1] and compatible with the pixel bounds."""
     if isinstance(overlap, (int, float)) and not isinstance(overlap, bool):
         if (overlap < 0.0) or (overlap > 1.0):
             return False
-    elif isinstance(overlap, (Tuple, List)):
+    elif isinstance(overlap, (tuple, list)):
         if len(overlap) != len(bounds):
             return False
         for o in overlap:
@@ -153,12 +153,12 @@ def _valid_overlap(
 
 
 def generate_tiles(
-    domain: Optional[Domain] = None,
-    tile_size: Union[int, Tuple, List] = 64,
-    tile_overlap: Union[float, Tuple, List] = 0.0,
+    domain: Domain | None = None,
+    tile_size: int | tuple | list = 64,
+    tile_overlap: float | tuple | list = 0.0,
     tile_randomize: bool = False,
     tile_delay: float = 0.0,
-) -> Generator[Tuple[TileMeta, Domain], None, None]:
+) -> Generator[tuple[TileMeta, Domain], None, None]:
     """Generate tile metadata for overlapping N-dimensional tiles over a pixel domain.
 
     Parameters
@@ -256,7 +256,7 @@ def _get_tile_pos_and_size_i(
 
 def _generate_tile_meta(
     domain: Domain, ctx: TilingSpecs
-) -> Generator[Tuple[TileMeta, Domain], None, None]:
+) -> Generator[tuple[TileMeta, Domain], None, None]:
     """Tiling in N-dimensions."""
     ndim = domain.ndim
     size = domain.size

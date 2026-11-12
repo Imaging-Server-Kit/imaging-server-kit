@@ -1,7 +1,7 @@
 import errno
 import logging
 import socket
-from typing import Dict, Iterable, List, Tuple
+from collections.abc import Iterable
 
 import msgpack
 import uvicorn
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 templates = Jinja2Templates(directory=str(etc.templates_dir))
 
 
-def find_algorithm(algorithm_name: str, algorithms_dict: Dict) -> Algorithm:
+def find_algorithm(algorithm_name: str, algorithms_dict: dict) -> Algorithm:
     if algorithm_name not in algorithms_dict:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -35,7 +35,7 @@ def find_algorithm(algorithm_name: str, algorithms_dict: Dict) -> Algorithm:
 
 
 class AlgorithmApp:
-    def __init__(self, algorithms: List[Algorithm], name: str):
+    def __init__(self, algorithms: list[Algorithm], name: str):
         self.algorithms_dict = {algo.name: algo for algo in algorithms}
         self.app = FastAPI(title=name)
         self.app.mount("/static", StaticFiles(directory=str(etc.static_dir)), name="static")
@@ -62,7 +62,7 @@ class AlgorithmApp:
         self._register_routes()
 
     @property
-    def algorithms(self) -> List[str]:
+    def algorithms(self) -> list[str]:
         return list(self.algorithms_dict.keys())
 
     def serve(self, host="0.0.0.0", port=8000):
@@ -241,7 +241,7 @@ class AlgorithmApp:
             # StreamingResponse accepts plain (sync) iterators; Starlette iterates them in a threadpool
             return StreamingResponse(stream, media_type="application/msgpack")
 
-    def _stream_msgpack(self, stream_generator: Iterable[Tuple[Stack, Stack]]):
+    def _stream_msgpack(self, stream_generator: Iterable[tuple[Stack, Stack]]):
         try:
             for result_tile, params_tile in stream_generator:
                 for r in StackSerializer.serialize(result_tile):

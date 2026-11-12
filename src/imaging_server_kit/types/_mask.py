@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Sequence
+from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
@@ -11,7 +11,7 @@ from imaging_server_kit.types._array import _ArrayLayer
 MAX_SIZE_COUNT_LABELS = 2**24
 
 
-def invalidate_label_features(features, labels: Sequence[int]) -> Dict:
+def invalidate_label_features(features, labels: Sequence[int]) -> dict:
     """Set NaN values to all the features (except `label`) of the given labels.
 
     Used for objects whose features are no longer accurate, e.g. objects cut by a tile border.
@@ -73,11 +73,11 @@ class Mask(_ArrayLayer):
 
     def __init__(
         self,
-        data: Optional[np.ndarray] = None,
+        data: np.ndarray | None = None,
         name: str = "Mask",
         description: str = "Segmentation mask",
-        dimensionality: Optional[List[int]] = None,
-        channel_axis: Optional[int] = None,
+        dimensionality: list[int] | None = None,
+        channel_axis: int | None = None,
         **kwargs,
     ):
         super().__init__(
@@ -115,7 +115,7 @@ class Mask(_ArrayLayer):
 
         # Objects cut by the domain keep part of their pixels: their features are no longer accurate
         features = self.meta.get("features")
-        if isinstance(features, Dict) and ("label" in features):
+        if isinstance(features, dict) and ("label" in features):
             cut_labels = np.unique(self.data[np.isin(self.data, erased_labels[erased_labels > 0])])
             try:
                 self.meta = {**self.meta, "features": invalidate_label_features(features, cut_labels)}

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any
 import numpy as np
 
 from imaging_server_kit.core.domain import Domain, domain_from_key, index_frame
@@ -11,12 +11,12 @@ from imaging_server_kit.core.tiling import TileMeta
 
 
 def _build_meta(
-    meta: Optional[Dict],
+    meta: dict | None,
     description: str,
     merger: str,
-    position: Optional[Tuple],
-    meta_kwargs: Dict,
-) -> Dict:
+    position: tuple | None,
+    meta_kwargs: dict,
+) -> dict:
     """Merge the `meta` dictionary with the layer's keyword arguments (explicit `meta` keys take precedence)."""
     meta = dict(meta) if meta is not None else {}  # Copy: the caller's dict is not modified
 
@@ -96,15 +96,15 @@ class Layer:
     """
 
     kind: str = ""
-    type = Union[str, np.ndarray, type(None)]
+    type = str | np.ndarray | None
 
     def __init__(
         self,
         name: str = "",
         data: Any = None,
-        meta: Optional[Dict] = None,
-        position: Optional[Tuple] = None,
-        tile_meta: Optional[TileMeta] = None,
+        meta: dict | None = None,
+        position: tuple | None = None,
+        tile_meta: TileMeta | None = None,
         description: str = "",
         merger: str = "default",
         **meta_kwargs,
@@ -163,11 +163,11 @@ class Layer:
         self._name = value
 
     @property
-    def meta(self) -> Optional[Dict]:
+    def meta(self) -> dict | None:
         return self._meta
 
     @meta.setter
-    def meta(self, value: Optional[Dict]):
+    def meta(self, value: dict | None):
         self._meta = value
         self._refresh()
 
@@ -180,7 +180,7 @@ class Layer:
         self._tile_meta = value
 
     @property
-    def position(self) -> Optional[Tuple]:
+    def position(self) -> tuple | None:
         if self._position is not None:
             return self._position
         else:
@@ -196,7 +196,7 @@ class Layer:
         self._refresh()
 
     @property
-    def extent(self) -> Optional[Domain]:
+    def extent(self) -> Domain | None:
         """Extent of the layer in global coordinates, as function of the data and position."""
         if self._bounds is None:
             return
@@ -214,32 +214,32 @@ class Layer:
         return Domain(size=_size, position=_position)
 
     @property
-    def ndim(self) -> Optional[int]:
+    def ndim(self) -> int | None:
         if self.extent is not None:
             return self.extent.ndim
 
     @property
-    def size(self) -> Optional[Tuple]:
+    def size(self) -> tuple | None:
         if self.extent is not None:
             return self.extent.size
 
     @property
-    def coords_min(self) -> Optional[Tuple]:
+    def coords_min(self) -> tuple | None:
         if self.extent is not None:
             return self.extent.coords_min
 
     @property
-    def coords_max(self) -> Optional[Tuple]:
+    def coords_max(self) -> tuple | None:
         if self.extent is not None:
             return self.extent.coords_max
 
     @property
-    def shape(self) -> Optional[Tuple]:
+    def shape(self) -> tuple | None:
         if isinstance(self.data, np.ndarray):
             return self.data.shape
 
     @property
-    def _bounds(self) -> Optional[Tuple]:
+    def _bounds(self) -> tuple | None:
         return None
 
     def __repr__(self) -> str:
@@ -329,6 +329,6 @@ class Layer:
         """Reinitialize the specified domain in the layer; meant to be implemented by subclasses."""
         pass
 
-    def _zeros_in(self, domain: Optional[Domain]) -> Any:
+    def _zeros_in(self, domain: Domain | None) -> Any:
         """Provide zero-valued data in the specified domain; meant to be implemented by subclasses."""
         pass

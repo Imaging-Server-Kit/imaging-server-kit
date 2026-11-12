@@ -1,5 +1,4 @@
 from __future__ import annotations
-from typing import Dict, List, Optional, Tuple, Union
 
 from imaging_server_kit.core._fmt import fmt_tuple
 
@@ -38,8 +37,8 @@ class Domain:
 
     def __init__(
         self,
-        size: Optional[Union[Tuple, List]] = None,
-        position: Optional[Union[Tuple, List]] = None,
+        size: tuple | list | None = None,
+        position: tuple | list | None = None,
     ):
         self._size = size
 
@@ -55,25 +54,25 @@ class Domain:
         return f"Domain(position={fmt_tuple(self.coords_min)}, size={fmt_tuple(self.size)})"
 
     @property
-    def size(self) -> Optional[Tuple]:
+    def size(self) -> tuple | None:
         if self._size is not None:
             return tuple([float(v) for v in self._size])
 
     @size.setter
-    def size(self, value: Optional[Tuple]):
+    def size(self, value: tuple | None):
         self._size = value
 
     @property
-    def coords_min(self) -> Optional[Tuple]:
+    def coords_min(self) -> tuple | None:
         if self._coords_min is not None:
             return tuple([float(v) for v in self._coords_min])
 
     @coords_min.setter
-    def coords_min(self, value: Optional[Tuple]):
+    def coords_min(self, value: tuple | None):
         self._coords_min = value
 
     @property
-    def coords_max(self) -> Optional[Tuple]:
+    def coords_max(self) -> tuple | None:
         if (self.coords_min is None) or (self.size is None):
             return
 
@@ -85,11 +84,11 @@ class Domain:
         )
 
     @property
-    def ndim(self) -> Optional[int]:
+    def ndim(self) -> int | None:
         if self.size is not None:
             return len(self.size)
 
-    def _serialize(self) -> Dict:
+    def _serialize(self) -> dict:
         return {
             "position": self._coords_min,
             "size": self._size,
@@ -120,7 +119,7 @@ class Domain:
         self.size = new_size
 
 
-def merge_domains(domains: List[Optional[Domain]]) -> Optional[Domain]:
+def merge_domains(domains: list[Domain | None]) -> Domain | None:
     """Create a new domain encompassing the extents of all provided domains.
     Domains with undefined size or position are ignored."""
     if len(domains) == 0:
@@ -146,7 +145,7 @@ def merge_domains(domains: List[Optional[Domain]]) -> Optional[Domain]:
     return merged_domain
 
 
-def index_frame(origin: Optional[Tuple], extent: Optional[Domain]) -> Optional[Domain]:
+def index_frame(origin: tuple | None, extent: Domain | None) -> Domain | None:
     """Frame in which numpy-like indices are counted: from `origin` (e.g. a layer's position) to the end of `extent`.
 
     For object layers (Points, Boxes...) the extent is the bounding box of the data,
@@ -157,7 +156,7 @@ def index_frame(origin: Optional[Tuple], extent: Optional[Domain]) -> Optional[D
     size = [max(cmax - o, 0) for cmax, o in zip(extent.coords_max, origin)]
     return Domain(size=size, position=origin)
 
-def domain_from_key(key, extent: Optional[Domain]) -> Domain:
+def domain_from_key(key, extent: Domain | None) -> Domain:
     """Domain (in global coordinates) selected by a numpy-like key (ints, slices, Ellipsis), relative to `extent`.
 
     Integer indices keep their dimension (size 1). Stepped slices are not supported.

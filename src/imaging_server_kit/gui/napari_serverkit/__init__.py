@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Callable, Optional, Union
+from typing import TYPE_CHECKING, Optional
+from collections.abc import Callable
 
 from imaging_server_kit.core._optional import require_napari
 from imaging_server_kit.core.algorithm import as_runner
@@ -10,7 +11,7 @@ if TYPE_CHECKING:
 
 
 def to_qwidget(
-    runner: Union[AlgorithmRunner, Callable], viewer: "napari.Viewer"
+    runner: AlgorithmRunner | Callable, viewer: "napari.Viewer"
 ) -> "QWidget":
     """Create the Napari widget of an algorithm, collection, or client, without adding it to a viewer.
 
@@ -40,7 +41,7 @@ def to_qwidget(
 
 
 def to_napari(
-    runner: Union[AlgorithmRunner, Callable],
+    runner: AlgorithmRunner | Callable,
     viewer: Optional["napari.Viewer"] = None,
 ) -> "napari.Viewer":
     """Add the dock widget of an algorithm, collection, or client to a Napari viewer.

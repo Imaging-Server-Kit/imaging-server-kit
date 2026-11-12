@@ -1,4 +1,4 @@
-from typing import Callable, Dict, List, Optional, Type
+from collections.abc import Callable
 from dataclasses import dataclass
 import numpy as np
 import pandas as pd
@@ -13,7 +13,7 @@ from imaging_server_kit.types import Layer, layer_factory
 from imaging_server_kit.gui.common.parameter_panel import ParameterPanel
 
 
-KIND_TO_NAPARI: Dict[str, Type[napari.layers.Layer]] = {
+KIND_TO_NAPARI: dict[str, type[napari.layers.Layer]] = {
     "image": napari.layers.Image,
     "mask": napari.layers.Labels,
     "points": napari.layers.Points,
@@ -24,7 +24,7 @@ KIND_TO_NAPARI: Dict[str, Type[napari.layers.Layer]] = {
 }
 
 
-NAPARI_TO_KIND: Dict[Type[napari.layers.Layer], str] = {
+NAPARI_TO_KIND: dict[type[napari.layers.Layer], str] = {
     napari.layers.Image: "image",
     napari.layers.Labels: "mask",
     napari.layers.Points: "points",
@@ -47,7 +47,7 @@ def _set_layer_features(napari_layer: napari.layers.Layer, value) -> None:
         show_warning(f"Could not set the layer features attribute: {e}")
 
 
-def _set_layer_attributes_from_meta(meta: Dict, napari_layer: napari.layers.Layer):
+def _set_layer_attributes_from_meta(meta: dict, napari_layer: napari.layers.Layer):
     # Set the features first
     if "features" in meta:
         value = meta["features"]
@@ -84,7 +84,7 @@ def _set_layer_attributes_from_meta(meta: Dict, napari_layer: napari.layers.Laye
                 show_warning(f"Could not set this layer property: {key}")
 
 
-def _shapes_data(layer: napari.layers.Shapes, shape_type: str) -> List[np.ndarray]:
+def _shapes_data(layer: napari.layers.Shapes, shape_type: str) -> list[np.ndarray]:
     """Data of the shapes of a given type (e.g. "rectangle", "path") in a Shapes layer."""
     if not isinstance(layer.data, list):
         return []
@@ -135,7 +135,7 @@ def _pbar_update(ctx: UpdateContext):
 
 
 # How each layer kind is shown in Napari after a merge
-UPDATE_HOOKS: Dict[str, Callable] = {
+UPDATE_HOOKS: dict[str, Callable] = {
     **{kind: _napari_layer_update for kind in KIND_TO_NAPARI},
     "notification": _notification_update,
     "float": _textlayer_update,
@@ -152,10 +152,10 @@ class NapariStack(Stack):
 
     def __init__(
         self,
-        viewer: Optional[napari.Viewer] = None,
-        pbar: Optional[QProgressBar] = None,
-        layers: Optional[List[Layer]] = None,
-        params_panel: Optional[ParameterPanel] = None,
+        viewer: napari.Viewer | None = None,
+        pbar: QProgressBar | None = None,
+        layers: list[Layer] | None = None,
+        params_panel: ParameterPanel | None = None,
     ):
         # Create a Viewer
         if viewer is None:
@@ -279,9 +279,9 @@ class NapariStack(Stack):
             if l.name == name:
                 self.viewer.layers.pop(idx)
 
-    def _post_merge(self, dst_layers: List[Layer]) -> None:
+    def _post_merge(self, dst_layers: list[Layer]) -> None:
         for layer in dst_layers:
-            update_func: Optional[Callable] = UPDATE_HOOKS.get(layer.kind)
+            update_func: Callable | None = UPDATE_HOOKS.get(layer.kind)
 
             # Before doing the napari layer update, make sure the viewer layers exist by running post_add..
             # A little weird, but for now the only solution that seems to work!
@@ -295,7 +295,7 @@ class NapariStack(Stack):
 
     def _on_layer_change(self, *args, **kwargs):
         for kind, cb_list in self.parameters_panel.layer_comboboxes.items():
-            layer_type: Type[napari.layers.Layer] = KIND_TO_NAPARI[kind]
+            layer_type: type[napari.layers.Layer] = KIND_TO_NAPARI[kind]
             for cb in cb_list:
                 cb.clear()
                 for layer in self.viewer.layers:

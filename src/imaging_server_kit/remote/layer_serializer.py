@@ -1,4 +1,4 @@
-from typing import Any, Dict, Type
+from typing import Any
 
 from imaging_server_kit.types import Layer, DATA_TYPES
 from imaging_server_kit.remote.meta_serializer import MetaSerializer
@@ -12,7 +12,7 @@ from imaging_server_kit.remote._paths_serializer import PathsDataSerializer
 from imaging_server_kit.remote._null_serializer import NullDataSerializer
 from imaging_server_kit.remote._any_serializer import AnyDataSerializer
 
-LAYER_DATA_SERIALIZERS: Dict[str, Type[Serializer]] = {
+LAYER_DATA_SERIALIZERS: dict[str, type[Serializer]] = {
     "image": ArrayDataSerializer,
     "mask": ArrayDataSerializer,
     "points": CoordsDataSerializer,
@@ -25,13 +25,13 @@ LAYER_DATA_SERIALIZERS: Dict[str, Type[Serializer]] = {
 }
 
 
-def find_layer_serializer(layer_kind: str) -> Type[Serializer]:
+def find_layer_serializer(layer_kind: str) -> type[Serializer]:
     return LAYER_DATA_SERIALIZERS.get(layer_kind, DefaultDataSerializer)
 
 
 class LayerSerializer(Serializer):
     @staticmethod
-    def serialize(layer: Layer) -> Dict[str, Any]:
+    def serialize(layer: Layer) -> dict[str, Any]:
         """Serialize a layer."""
 
         serialized_data = find_layer_serializer(layer.kind).serialize(layer)
@@ -47,7 +47,7 @@ class LayerSerializer(Serializer):
         }
 
     @staticmethod
-    def deserialize(serialized_layer: Dict[str, Any]) -> Layer:
+    def deserialize(serialized_layer: dict[str, Any]) -> Layer:
         """Deserialize a layer."""
         kind = serialized_layer["kind"]
         name = serialized_layer["name"]
@@ -55,7 +55,7 @@ class LayerSerializer(Serializer):
         encoded_meta = serialized_layer["meta"]
         encoded_tile_meta = serialized_layer["tile_meta"]
 
-        cls: Type[Layer] = DATA_TYPES[kind]
+        cls: type[Layer] = DATA_TYPES[kind]
         data = find_layer_serializer(kind).deserialize(encoded_data)
         meta = MetaSerializer.deserialize(encoded_meta)
         tile_meta = TileMetaSerializer.deserialize(encoded_tile_meta)

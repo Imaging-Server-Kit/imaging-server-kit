@@ -1,5 +1,4 @@
 import math
-from typing import Optional
 
 import numpy as np
 
@@ -21,7 +20,7 @@ class ImageTileOverlapMerger(DefaultMerger):
 
     def __init__(self):
         # Number of tiles merged at each pixel (same shape as the receiving data)
-        self._counts: Optional[np.ndarray] = None
+        self._counts: np.ndarray | None = None
 
     def merge(self, receiving_layer: Image, incoming_layer: Image) -> None:
         if (incoming_layer.data is None) or (incoming_layer.ndim is None):

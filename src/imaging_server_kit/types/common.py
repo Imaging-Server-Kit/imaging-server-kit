@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING
+from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
@@ -12,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def _extract_meta(obj, n_objects, tile_filter):
-    if isinstance(obj, Dict):
+    if isinstance(obj, dict):
         return {k: _extract_meta(v, n_objects, tile_filter) for k, v in obj.items()}
     if isinstance(obj, np.ndarray):
         if len(obj) == n_objects:
@@ -20,7 +21,7 @@ def _extract_meta(obj, n_objects, tile_filter):
     return obj
 
 
-def select_object_meta(meta: Dict, n_objects: int, tile_filter: np.ndarray) -> Dict:
+def select_object_meta(meta: dict, n_objects: int, tile_filter: np.ndarray) -> dict:
     """Iterates over two levels of the meta dictionary.
     Any numpy array found with length==n_objects is filtered using tile_filter.
     """
@@ -41,7 +42,7 @@ def normalize_features(features):
     """
     if isinstance(features, pd.DataFrame):
         return {k: v.to_numpy() for k, v in features.items()}
-    if isinstance(features, Dict):
+    if isinstance(features, dict):
         return {
             k: np.asarray(v) if isinstance(v, (list, tuple, pd.Series)) else v
             for k, v in features.items()
@@ -49,7 +50,7 @@ def normalize_features(features):
     return features
 
 
-def copy_meta(layer: Layer) -> Optional[Dict]:
+def copy_meta(layer: Layer) -> dict | None:
     """Shallow copy of a layer's meta dictionary (None if the layer has no meta)."""
     return layer.meta.copy() if layer.meta is not None else None
 
@@ -63,8 +64,8 @@ def objects_in_domain(coords: np.ndarray, domain: Domain) -> np.ndarray:
     return inside.reshape((len(coords), -1)).all(axis=1)
 
 def _get_slices_with_channel(
-    cmin_rounded: Sequence[int], cmax_rounded: Sequence[int], channel_axis: Optional[int]
-) -> Tuple[slice, ...]:
+    cmin_rounded: Sequence[int], cmax_rounded: Sequence[int], channel_axis: int | None
+) -> tuple[slice, ...]:
     """Convenience function to get the slices, accounting for the channel axis."""
     slices = tuple(
         [slice(cmin, cmax) for cmin, cmax in zip(cmin_rounded, cmax_rounded)]
@@ -82,7 +83,7 @@ def _get_slices_with_channel(
 
 def domain_slices(
     layer: Layer, domain: Domain
-) -> Optional[Tuple[Tuple[slice, ...], List[int]]]:
+) -> tuple[tuple[slice, ...], list[int]] | None:
     """Slices selecting the intersection of `domain` (in global coordinates) with an array layer's data.
 
     Used by array layers (Image, Mask), which must provide a `channel_axis` property.

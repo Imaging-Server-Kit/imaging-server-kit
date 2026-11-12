@@ -1,4 +1,4 @@
-from typing import Any, List, Optional
+from typing import Any
 
 import numpy as np
 
@@ -9,7 +9,7 @@ from imaging_server_kit.types._paths import Paths
 
 class PathsDataSerializer(Serializer):
     @staticmethod
-    def serialize(paths: Optional[Paths]) -> Optional[List[Any]]:
+    def serialize(paths: Paths | None) -> list[Any] | None:
         if paths is None:
             return
 
@@ -18,8 +18,8 @@ class PathsDataSerializer(Serializer):
 
     @staticmethod
     def deserialize(
-        serialized_paths: Optional[List[Any]],
-    ) -> Optional[List[np.ndarray]]:
+        serialized_paths: list[Any] | None,
+    ) -> list[np.ndarray] | None:
         if serialized_paths is None:
             return
 

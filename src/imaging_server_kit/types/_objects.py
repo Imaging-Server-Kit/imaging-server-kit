@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional, Tuple
 import numpy as np
 
 from imaging_server_kit.core.domain import Domain
@@ -16,7 +15,7 @@ class _ObjectsLayer(Layer):
     """
 
     # Shape of a single object, without the coordinates axis, e.g. (4,) for the corners of boxes
-    _object_shape: Tuple[int, ...] = ()
+    _object_shape: tuple[int, ...] = ()
 
     def _anchor(self, data: np.ndarray) -> np.ndarray:
         """(N, D) coordinates deciding in which domain each object is selected."""
@@ -31,12 +30,12 @@ class _ObjectsLayer(Layer):
         return data.reshape((-1, data.shape[-1]))
 
     @property
-    def data_global_coords(self) -> Optional[np.ndarray]:
+    def data_global_coords(self) -> np.ndarray | None:
         """Data in global coordinates."""
         if self.data is not None:
             return self._offset(self.data, self.position)
 
-    def data_from_coords(self, coords: Tuple) -> Optional[np.ndarray]:
+    def data_from_coords(self, coords: tuple) -> np.ndarray | None:
         """Data viewed from the given origin coordinates."""
         if self.data is not None:
             return self._offset(
@@ -51,7 +50,7 @@ class _ObjectsLayer(Layer):
             return len(self.data)
 
     @property
-    def _bounds(self) -> Optional[Tuple]:
+    def _bounds(self) -> tuple | None:
         """Data bounds in local coordinates."""
         if self.data is None:
             return
@@ -123,7 +122,7 @@ class _ObjectsLayer(Layer):
 
         return selection
 
-    def _zeros_in(self, domain: Optional[Domain]) -> Optional[np.ndarray]:
+    def _zeros_in(self, domain: Domain | None) -> np.ndarray | None:
         """Initialize zero-valued data in a given domain."""
         if domain is not None:
             return np.zeros((0, *self._object_shape, domain.ndim), dtype=np.float32)

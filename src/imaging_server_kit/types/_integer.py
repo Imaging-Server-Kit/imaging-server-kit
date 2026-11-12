@@ -1,4 +1,3 @@
-from typing import Optional
 import numpy as np
 
 from imaging_server_kit.types.layer import Layer
@@ -38,11 +37,11 @@ class Integer(Layer):
     """
 
     kind = "int"
-    type = Optional[int]
+    type = int | None
 
     def __init__(
         self,
-        data: Optional[int] = None,
+        data: int | None = None,
         name="Int",
         default: int = 0,
         required: bool = True,

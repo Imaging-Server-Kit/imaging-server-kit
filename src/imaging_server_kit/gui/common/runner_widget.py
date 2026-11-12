@@ -1,4 +1,3 @@
-from typing import Optional, List
 
 from qtpy.QtWidgets import (
     QCheckBox,
@@ -20,7 +19,7 @@ from imaging_server_kit.remote import Client
 
 
 class RunnerWidget(QWidget):
-    def __init__(self, runner: AlgorithmRunner, algorithms: Optional[List[str]] = None):
+    def __init__(self, runner: AlgorithmRunner, algorithms: list[str] | None = None):
         super().__init__()
         
         self.runner = runner
@@ -127,7 +126,7 @@ class RunnerWidget(QWidget):
         return self.cb_algorithms.currentText()
 
     @property
-    def selected_tiling_specs(self) -> Optional[TilingSpecs]:
+    def selected_tiling_specs(self) -> TilingSpecs | None:
         tiled = self.cb_run_in_tiles.isChecked()
         if tiled:
             return TilingSpecs(

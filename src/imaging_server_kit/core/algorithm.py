@@ -1,21 +1,8 @@
 import warnings
 from functools import partial, update_wrapper, wraps
 from inspect import _empty, getdoc, isgeneratorfunction, signature
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Callable,
-    Dict,
-    Generator,
-    Generic,
-    List,
-    Optional,
-    ParamSpec,
-    Tuple,
-    Type,
-    Union,
-    overload,
-)
+from typing import TYPE_CHECKING, Any, Generic, ParamSpec, Union, overload
+from collections.abc import Callable, Generator
 
 if TYPE_CHECKING:
     import napari
@@ -41,7 +28,7 @@ from imaging_server_kit.core.runner import (
 from imaging_server_kit.types import DATA_TYPES, Layer, layer_factory
 from imaging_server_kit.validation.layer_validator import LayerValidator
 
-TYPE_MAPPINGS: Dict[Any, Type[Layer]] = {
+TYPE_MAPPINGS: dict[Any, type[Layer]] = {
     int: skt.Integer,
     float: skt.Float,
     bool: skt.Bool,
@@ -80,7 +67,7 @@ def _layer_from_type(hinted_type, default, param_name: str) -> Layer:
         )
         return skt.Any(name=param_name)
 
-    cls: Type[Layer] = TYPE_MAPPINGS[hinted_type]
+    cls: type[Layer] = TYPE_MAPPINGS[hinted_type]
     return (
         cls(name=param_name)
         if default is _empty
@@ -107,8 +94,8 @@ def _resolve_param_layer(param_name: str, annotation, default) -> Layer:
 
 
 def _parse_run_func_signature(
-    func: Callable, parameters: Dict[str, Layer]
-) -> Dict[str, Layer]:
+    func: Callable, parameters: dict[str, Layer]
+) -> dict[str, Layer]:
     resolved = dict(parameters)
 
     for param_name, param in signature(func).parameters.items():
@@ -142,7 +129,7 @@ def _field_constraints_from_layer(layer: Layer) -> dict:
 
 
 def _parse_pydantic_params_schema(
-    run_algorithm_func: Callable, params_from_decorator: Dict
+    run_algorithm_func: Callable, params_from_decorator: dict
 ):
     parsed_params = _parse_run_func_signature(run_algorithm_func, params_from_decorator)
 
@@ -167,7 +154,7 @@ def _parse_output(payload: Any) -> Layer:
         return payload
     if isinstance(payload, tuple(TYPE_MAPPINGS.keys())):  # Not a data layer...
         # Look up the closest mapped class, for subclasses like np.float64 (a float)
-        cls: Type[Layer] = next(
+        cls: type[Layer] = next(
             TYPE_MAPPINGS[c] for c in type(payload).__mro__ if c in TYPE_MAPPINGS
         )
         return cls(data=payload)
@@ -176,8 +163,8 @@ def _parse_output(payload: Any) -> Layer:
         return skt.Any(data=payload)
 
 
-def _parse_payload(payload: Any) -> Union[List[Layer], Layer]:
-    if isinstance(payload, (List, Tuple)):  # Multiple returns
+def _parse_payload(payload: Any) -> list[Layer] | Layer:
+    if isinstance(payload, (list, tuple)):  # Multiple returns
         return [_parse_payload(p) for p in payload]  # type: ignore
     else:
         return _parse_output(payload)
@@ -187,7 +174,7 @@ def _parse_user_func_output(payload: Any) -> Stack:
     """Parse the user's function output to a Stack object."""
     # payload => List[Layer]
     layers = _parse_payload(payload)
-    if not isinstance(layers, List):
+    if not isinstance(layers, list):
         layers = [layers]
 
     # List[Layer] => Stack
@@ -264,13 +251,13 @@ class Algorithm(AlgorithmRunner, Generic[P]):
     def __init__(
         self,
         run_algorithm_func: Callable[P, Any],
-        parameters: Optional[Dict[str, Any]] = None,
-        name: Optional[str] = None,
-        description: Optional[str] = None,
-        tags: Optional[List[str]] = None,
+        parameters: dict[str, Any] | None = None,
+        name: str | None = None,
+        description: str | None = None,
+        tags: list[str] | None = None,
         project_url: str = "https://github.com/Imaging-Server-Kit/imaging-server-kit",
         metadata_file: str = "metadata.yaml",
-        samples: Optional[List[Dict[str, Any]]] = None,
+        samples: list[dict[str, Any]] | None = None,
         tileable: bool = False,
     ):
         # Initialize mutables
@@ -317,11 +304,11 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         return self._name
 
     @property
-    def algorithms(self) -> Union[List[str], Tuple[str, ...]]:
+    def algorithms(self) -> list[str] | tuple[str, ...]:
         return self._algorithms
 
     @algorithms.setter
-    def algorithms(self, algorithms: Union[List[str], Tuple[str, ...]]):
+    def algorithms(self, algorithms: list[str] | tuple[str, ...]):
         self._algorithms = algorithms
 
     @property
@@ -345,14 +332,14 @@ class Algorithm(AlgorithmRunner, Generic[P]):
     def run(
         self,
         *args: Any,
-        algorithm: Optional[str] = None,
+        algorithm: str | None = None,
         tiled: bool = False,
         tile_size: int = 64,
         tile_overlap: float = 0.0,
         tile_delay: float = 0.0,
         tile_randomize: bool = False,
         stack: Union[Stack, "napari.Viewer"] = None,  # type: ignore
-        domain: Optional[Domain] = None,
+        domain: Domain | None = None,
         **algo_params: Any,
     ) -> Union[Stack, "napari.Viewer"]: ...
 
@@ -385,19 +372,19 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         return getattr(self._run_algorithm_func, name)
 
     @validate_algorithm
-    def info(self, algorithm: Optional[str] = None) -> None:
+    def info(self, algorithm: str | None = None) -> None:
         """Create and open the algorithm info page in a web browser."""
         algo_params_schema = self.get_parameters(algorithm)
         etc.open_doc_link(algo_params_schema, algo_info=self.algo_info)
 
     @validate_algorithm
-    def get_parameters(self, algorithm: Optional[str] = None) -> Dict[str, Any]:
+    def get_parameters(self, algorithm: str | None = None) -> dict[str, Any]:
         return self.parameters_model.model_json_schema()
 
     @validate_algorithm
     def get_sample(
-        self, algorithm: Optional[str] = None, idx: int = 0
-    ) -> Optional[Stack]:
+        self, algorithm: str | None = None, idx: int = 0
+    ) -> Stack | None:
         n_samples = self.get_n_samples(algorithm)
         if n_samples == 0:
             return
@@ -436,15 +423,15 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         return sample_stack
 
     @validate_algorithm
-    def get_n_samples(self, algorithm: Optional[str] = None) -> int:
+    def get_n_samples(self, algorithm: str | None = None) -> int:
         return len(self.samples)
 
     @validate_algorithm
-    def is_tileable(self, algorithm: Optional[str] = None) -> bool:
+    def is_tileable(self, algorithm: str | None = None) -> bool:
         return self.tileable
 
     @validate_algorithm
-    def get_signature_params(self, algorithm: Optional[str] = None) -> List[str]:
+    def get_signature_params(self, algorithm: str | None = None) -> list[str]:
         """List parameter names of the algo run function."""
         return list(signature(self._run_algorithm_func).parameters.keys())
 
@@ -476,7 +463,7 @@ class Algorithm(AlgorithmRunner, Generic[P]):
                 raise AlgorithmRuntimeError(algorithm=algorithm, error=e)
 
 
-def as_runner(obj: Union[AlgorithmRunner, Callable]) -> AlgorithmRunner:
+def as_runner(obj: AlgorithmRunner | Callable) -> AlgorithmRunner:
     """Return `obj` if it is already a runner; otherwise, convert the Python function to an algorithm."""
     if isinstance(obj, AlgorithmRunner):
         return obj
@@ -491,28 +478,28 @@ def algorithm(func: Callable[P, Any]) -> Algorithm[P]: ...
 def algorithm(
     func: None = None,
     *,
-    parameters: Optional[Dict[str, Any]] = None,
-    name: Optional[str] = None,
-    description: Optional[str] = None,
-    tags: Optional[List[str]] = None,
+    parameters: dict[str, Any] | None = None,
+    name: str | None = None,
+    description: str | None = None,
+    tags: list[str] | None = None,
     project_url: str = "https://github.com/Imaging-Server-Kit/imaging-server-kit",
     metadata_file: str = "metadata.yaml",
-    samples: Optional[List[Dict[str, Any]]] = None,
+    samples: list[dict[str, Any]] | None = None,
     tileable: bool = False,
 ) -> Callable[[Callable[P, Any]], Algorithm[P]]: ...
 
 
 def algorithm(
-    func: Optional[Callable] = None,
-    parameters: Optional[Dict[str, Any]] = None,
-    name: Optional[str] = None,
-    description: Optional[str] = None,
-    tags: Optional[List[str]] = None,
+    func: Callable | None = None,
+    parameters: dict[str, Any] | None = None,
+    name: str | None = None,
+    description: str | None = None,
+    tags: list[str] | None = None,
     project_url: str = "https://github.com/Imaging-Server-Kit/imaging-server-kit",
     metadata_file: str = "metadata.yaml",
-    samples: Optional[List[Dict[str, Any]]] = None,
+    samples: list[dict[str, Any]] | None = None,
     tileable: bool = False,
-) -> Union[Algorithm[P], Callable[[Callable[P, Any]], Algorithm[P]]]:
+) -> Algorithm[P] | Callable[[Callable[P, Any]], Algorithm[P]]:
     """Convert a Python function into an algorithm.
 
     Typically used as a decorator, with or without arguments: `@sk.algorithm` or

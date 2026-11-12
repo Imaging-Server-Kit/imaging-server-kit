@@ -172,7 +172,7 @@ def test_required_int_true():
 
 # Test specific types (TODO: we should probably have a specific test_types.py suite)
 from dataclasses import dataclass
-from typing import Callable
+from collections.abc import Callable
 
 
 @dataclass

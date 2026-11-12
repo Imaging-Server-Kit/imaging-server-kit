@@ -1,4 +1,3 @@
-from typing import Optional
 
 from imaging_server_kit.types.layer import Layer
 
@@ -26,12 +25,12 @@ class Notification(Layer):
     """
 
     kind = "notification"
-    type = Optional[str]
+    type = str | None
 
     def __init__(
         self,
-        data: Optional[str] = None,
-        level: Optional[str] = "info",
+        data: str | None = None,
+        level: str | None = "info",
         name="Notification",
         required: bool = True,
         default: str = "",

@@ -5,7 +5,6 @@ so that e.g. tile progress and an algorithm's own progress are shown as independ
 """
 
 import atexit
-from typing import Dict, Optional, Tuple
 
 from rich.console import Console
 from rich.progress import (
@@ -19,11 +18,11 @@ from rich.progress import (
     TimeRemainingColumn,
 )
 
-_progress: Optional[Progress] = None
-_tasks: Dict[str, TaskID] = {}
+_progress: Progress | None = None
+_tasks: dict[str, TaskID] = {}
 # Final (completed, total) of the bars when the display last stopped by itself.
 # Progress layers can refresh several times with the same value; this avoids re-opening a finished bar.
-_finished: Dict[str, Tuple[float, float]] = {}
+_finished: dict[str, tuple[float, float]] = {}
 
 
 def _live_display_supported() -> bool:

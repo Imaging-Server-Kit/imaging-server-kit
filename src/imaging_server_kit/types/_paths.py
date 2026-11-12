@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import List, Optional, Tuple
 import numpy as np
 
 from imaging_server_kit.core.domain import Domain
@@ -32,10 +31,10 @@ class Paths(Layer):
 
     def __init__(
         self,
-        data: Optional[List] = None,
+        data: list | None = None,
         name="Paths",
         description="Input paths (2D, 3D)",
-        dimensionality: Optional[List[int]] = None,
+        dimensionality: list[int] | None = None,
         **kwargs,
     ):
         super().__init__(
@@ -54,7 +53,7 @@ class Paths(Layer):
             return len(self.data)
 
     @property
-    def _bounds(self) -> Optional[Tuple]:
+    def _bounds(self) -> tuple | None:
         """Data bounds in local coordinates, given the data."""
         if self.data is None:
             return
@@ -125,7 +124,7 @@ class Paths(Layer):
 
         return paths_selection
 
-    def _zeros_in(self, domain: Optional[Domain]) -> Optional[np.ndarray]:
+    def _zeros_in(self, domain: Domain | None) -> np.ndarray | None:
         """Initialize zero-valued data in a given domain."""
         if domain is not None:
             return np.asarray([])

@@ -4,7 +4,7 @@ import importlib.resources
 import shutil
 import webbrowser
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any
 
 import yaml
 from jinja2 import Template
@@ -17,8 +17,8 @@ static_dir = Path(
 )
 
 
-def parse_algo_params_schema(algo_params_schema: Dict[str, Any]) -> Dict[str, Any]:
-    algo_params: Dict = algo_params_schema["properties"]
+def parse_algo_params_schema(algo_params_schema: dict[str, Any]) -> dict[str, Any]:
+    algo_params: dict = algo_params_schema["properties"]
     required_params = algo_params_schema.get("required")
     for param in algo_params:
         if required_params is None:
@@ -28,7 +28,7 @@ def parse_algo_params_schema(algo_params_schema: Dict[str, Any]) -> Dict[str, An
     return algo_params
 
 
-def open_doc_link(algo_params_schema: Dict, algo_info: Dict) -> None:
+def open_doc_link(algo_params_schema: dict, algo_info: dict) -> None:
     algo_params = parse_algo_params_schema(algo_params_schema)
 
     with open(templates_dir / "info.html") as f:
@@ -55,11 +55,11 @@ def open_doc_link(algo_params_schema: Dict, algo_info: Dict) -> None:
     webbrowser.open(output_path.resolve().as_uri())
 
 def parse_algo_info(
-    metadata_file: Union[str, Path],
+    metadata_file: str | Path,
     name: str,
     description: str,
     project_url: str,
-    tags: List,
+    tags: list,
 ):
     if Path(metadata_file).exists():
         with open(metadata_file, "r") as file:
@@ -75,11 +75,11 @@ def parse_algo_info(
 
 
 def resolve_params(
-    algo_param_defs: Dict,
-    signature_params: List,
-    args: Tuple,
-    algo_params: Dict,
-) -> Dict:
+    algo_param_defs: dict,
+    signature_params: list,
+    args: tuple,
+    algo_params: dict,
+) -> dict:
     """Implement a parameters resolution strategy from the explicit parameter annotations, and function signature."""
     resolved = {}
 

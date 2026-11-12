@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import List, Optional
 import numpy as np
 
 from imaging_server_kit.types._objects import _ObjectsLayer
@@ -30,10 +29,10 @@ class Points(_ObjectsLayer):
 
     def __init__(
         self,
-        data: Optional[np.ndarray] = None,
+        data: np.ndarray | None = None,
         name="Points",
         description="Input points (2D, 3D)",
-        dimensionality: Optional[List[int]] = None,
+        dimensionality: list[int] | None = None,
         **kwargs,
     ):
         super().__init__(

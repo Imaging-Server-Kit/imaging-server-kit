@@ -1,6 +1,7 @@
 from __future__ import annotations
 import sys
-from typing import Callable, Optional, Union, TYPE_CHECKING
+from typing import TYPE_CHECKING
+from collections.abc import Callable
 
 from imaging_server_kit.core._optional import require_qupath
 from imaging_server_kit.core.runner import AlgorithmRunner
@@ -12,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def to_qwidget(
-    runner: Union[AlgorithmRunner, Callable],
+    runner: AlgorithmRunner | Callable,
     port: int = 25333,
     token: str = "",
     viewer=None,
@@ -46,11 +47,11 @@ def to_qwidget(
 
 
 def to_qupath(
-    runner: Union[AlgorithmRunner, Callable],
+    runner: AlgorithmRunner | Callable,
     port: int = 25333,
     token: str = "",
-    viewer: Optional[Viewer] = None,
-) -> Optional[Viewer]:
+    viewer: Viewer | None = None,
+) -> Viewer | None:
     """Open a panel to run an algorithm, collection, or client on QuPath images. Experimental.
 
     The panel connects to QuPath through QuBaLab and a Py4J gateway started from

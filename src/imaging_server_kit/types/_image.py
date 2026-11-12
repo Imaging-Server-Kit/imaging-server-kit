@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import List, Optional
 import numpy as np
 
 from imaging_server_kit.types._array import _ArrayLayer
@@ -40,12 +39,12 @@ class Image(_ArrayLayer):
 
     def __init__(
         self,
-        data: Optional[np.ndarray] = None,
+        data: np.ndarray | None = None,
         name="Image",
         description="Input image",
-        dimensionality: Optional[List[int]] = None,
+        dimensionality: list[int] | None = None,
         rgb: bool = False,
-        channel_axis: Optional[int] = None,
+        channel_axis: int | None = None,
         **kwargs,
     ):
         super().__init__(
@@ -69,7 +68,7 @@ class Image(_ArrayLayer):
         return summary
 
     @property
-    def channel_axis(self) -> Optional[int]:
+    def channel_axis(self) -> int | None:
         if self.meta:
             if self.meta["rgb"] is True:
                 if self.data is not None:

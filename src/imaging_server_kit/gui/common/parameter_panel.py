@@ -1,4 +1,4 @@
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
 from dataclasses import dataclass
 from qtpy.QtWidgets import (
     QCheckBox,
@@ -19,7 +19,7 @@ NAPARI_LAYER_TYPES = ["image", "mask", "points", "boxes", "paths", "vectors", "t
 class UIStateItem:
     param_type: str
     qt_widget: QWidget
-    qt_widget_setter_func: Optional[Callable]
+    qt_widget_setter_func: Callable | None
     widget_value_recover_func: Callable
 
 
@@ -31,10 +31,10 @@ class ParameterPanel(QGroupBox):
         
         self._trigger_func = trigger
 
-        self.ui_state: Dict[str, UIStateItem] = {}
+        self.ui_state: dict[str, UIStateItem] = {}
         self.layer_comboboxes = {}
 
-    def update(self, schema: Dict):
+    def update(self, schema: dict):
         # Clean-up the previous dynamic UI layout
         for i in reversed(range(self.layout().count())):
             ui_item = self.layout().itemAt(i)
@@ -44,7 +44,7 @@ class ParameterPanel(QGroupBox):
                     ui_item_widget.setParent(None)
 
         # Generate the new dynamic UI state and layout
-        self.ui_state: Dict[str, UIStateItem] = {}
+        self.ui_state: dict[str, UIStateItem] = {}
         self.layer_comboboxes = {}
         for k, (param_name, param_values) in enumerate(schema["properties"].items()):
             # Add the right UI element based on the retrieved parameter type.
@@ -136,7 +136,7 @@ class ParameterPanel(QGroupBox):
 
             self.ui_state[param_name] = state_item
 
-    def get_algo_params(self) -> Dict:
+    def get_algo_params(self) -> dict:
         """Create a dictionary representation of parameter values based on the UI state."""
         algo_params = {}
         for name, state_item in self.ui_state.items():

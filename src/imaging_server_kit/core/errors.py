@@ -1,11 +1,10 @@
 """Custom errors for the Imaging Server Kit."""
-from typing import Optional
 
 
 class AlgorithmNotFoundError(Exception):
     """Exception raised when a specified algorithm is not found."""
 
-    def __init__(self, algorithm: Optional[str], message="Algorithm not found"):
+    def __init__(self, algorithm: str | None, message="Algorithm not found"):
         self.algorithm_name = algorithm
         self.message = f"{message}: {algorithm}"
         super().__init__(self.message)
@@ -80,7 +79,7 @@ class AlgorithmRuntimeError(Exception):
     def __init__(
         self,
         algorithm: str,
-        error: Optional[Exception] = None,
+        error: Exception | None = None,
         message="Algorithm did not run successfully. ",
     ):
         self.algorithm_name = algorithm

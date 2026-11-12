@@ -1,4 +1,3 @@
-from typing import Optional
 import numpy as np
 
 from imaging_server_kit.types.layer import Layer
@@ -38,11 +37,11 @@ class Float(Layer):
     """
 
     kind = "float"
-    type = Optional[float]
+    type = float | None
 
     def __init__(
         self,
-        data: Optional[float] = None,
+        data: float | None = None,
         name="Float",
         min: float = _DEFAULT_MIN,
         max: float = _DEFAULT_MAX,

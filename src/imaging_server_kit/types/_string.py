@@ -1,4 +1,3 @@
-from typing import Optional
 
 from imaging_server_kit.types.layer import Layer
 
@@ -20,11 +19,11 @@ class String(Layer):
     """
 
     kind = "str"
-    type = Optional[str]
+    type = str | None
 
     def __init__(
         self,
-        data: Optional[str] = None,
+        data: str | None = None,
         name="String",
         default: str = "",
         required: bool = True,

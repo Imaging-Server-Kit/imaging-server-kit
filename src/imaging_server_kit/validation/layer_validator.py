@@ -1,4 +1,3 @@
-from typing import Dict, Type
 from imaging_server_kit.types import Layer
 from imaging_server_kit.validation.validator import Validator, DefaultValidator
 from imaging_server_kit.validation._boxes_validator import BoxesValidator
@@ -8,7 +7,7 @@ from imaging_server_kit.validation._points_validator import PointsValidator
 from imaging_server_kit.validation._vectors_validator import VectorsValidator
 
 
-LAYER_VALIDATORS: Dict[str, Type[Validator]] = {
+LAYER_VALIDATORS: dict[str, type[Validator]] = {
     "image": ImageValidator,
     "mask": MaskValidator,
     "points": PointsValidator,
@@ -17,7 +16,7 @@ LAYER_VALIDATORS: Dict[str, Type[Validator]] = {
 }
 
 
-def find_layer_validator(layer: Layer) -> Type[Validator]:
+def find_layer_validator(layer: Layer) -> type[Validator]:
     return LAYER_VALIDATORS.get(layer.kind, DefaultValidator)
 
 

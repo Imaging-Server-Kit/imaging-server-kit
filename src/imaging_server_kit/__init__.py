@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     import napari
@@ -91,14 +91,14 @@ def convert(stack: Stack, to: str = "stack") -> Union[Stack, "napari.Viewer"]:
 def run(
     runner: AlgorithmRunner,
     *args,
-    algorithm: Optional[str] = None,
+    algorithm: str | None = None,
     tiled: bool = False,
     tile_size: int = 64,
     tile_overlap: float = 0.0,
     tile_delay: float = 0.0,
     tile_randomize: bool = False,
     stack: Union[Stack, "napari.Viewer"] = None,  # type: ignore
-    domain: Optional[Domain] = None,
+    domain: Domain | None = None,
     **algo_params,
 ) -> Union[Stack, "napari.Viewer"]:
     """Run an algorithm. Equivalent to `runner.run(...)`.
@@ -130,7 +130,7 @@ def run(
     )
 
 
-def info(runner: AlgorithmRunner, algorithm: Optional[str] = None):
+def info(runner: AlgorithmRunner, algorithm: str | None = None):
     """Open the documentation page of an algorithm. Equivalent to `runner.info(...)`.
 
     Parameters

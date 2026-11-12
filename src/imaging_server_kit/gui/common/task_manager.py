@@ -1,4 +1,4 @@
-from typing import Callable
+from collections.abc import Callable
 from napari.qt.threading import thread_worker, GeneratorWorker
 
 from imaging_server_kit.gui.common.parameter_panel import ParameterPanel

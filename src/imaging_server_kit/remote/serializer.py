@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Optional
+from typing import Any
 from imaging_server_kit.types import Layer
 
 # Key identifying the (last) message streamed by the server when an algorithm fails,
@@ -19,7 +19,7 @@ class Serializer(ABC):
 
     @staticmethod
     @abstractmethod
-    def serialize(layer: Optional[Layer]) -> Any: ...
+    def serialize(layer: Layer | None) -> Any: ...
 
     @staticmethod
     @abstractmethod
@@ -28,7 +28,7 @@ class Serializer(ABC):
 
 class DefaultDataSerializer(Serializer):
     @staticmethod
-    def serialize(layer: Optional[Layer]) -> Any:
+    def serialize(layer: Layer | None) -> Any:
         if layer is not None:
             return layer.data
 
