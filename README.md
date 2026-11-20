@@ -30,6 +30,12 @@ Install the `imaging-server-kit` package with `pip`:
 pip install imaging-server-kit
 ```
 
+or with [`uv`](https://docs.astral.sh/uv/):
+
+```
+uv pip install imaging-server-kit
+```
+
 or clone the project and install the development version:
 
 ```
