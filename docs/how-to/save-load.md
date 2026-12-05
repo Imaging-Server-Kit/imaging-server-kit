@@ -1,10 +1,6 @@
 # Save and load stacks
 
-A [stack](../concepts/layers-and-stacks.md) of results can be saved to a folder with a single call. Each layer becomes a file named after the layer, in a common format that other tools (Fiji, napari, pandas, spreadsheets) can open.
-
-## Saving a stack
-
-`sk.save()` writes the layers of a stack to a folder, which is created if needed:
+A [stack](../concepts/layers-and-stacks.md) of results can be saved to a folder with `sk.save`:
 
 ```python
 import imaging_server_kit as sk
@@ -19,7 +15,7 @@ stack = sk.Stack(
     ]
 )
 
-sk.save(stack, "results/")
+sk.save(stack, "results/")  # Save the stack into results/.
 ```
 
 The folder then contains:
@@ -29,12 +25,10 @@ results/
   raw.tif
   nuclei.tif
   cells.csv
-  stack.json
+  stack.json  // Manifest file
 ```
 
-By default, `sk.save()` raises a `FileExistsError` rather than replacing existing files. Pass `overwrite=True` to replace them. Other files in the folder are left untouched.
-
-## File formats
+File formats:
 
 | Layer | File | Content |
 |---|---|---|
@@ -50,9 +44,7 @@ Object features (for example `area`) are added as extra columns of the CSV file.
 
 The `stack.json` file records the order, type and metadata (position, display properties) of the layers. Notifications and progress layers are not saved.
 
-## Loading a stack
-
-`sk.load()` rebuilds the stack from the folder:
+The stack can be **reloaded** with `sk.load()`:
 
 ```python
 stack = sk.load("results/")
@@ -60,6 +52,4 @@ stack = sk.load("results/")
 print(stack)
 ```
 
-Without a `stack.json` file, for example in a folder of files from another tool, TIF files are loaded as `sk.Image` layers and CSV files as `sk.Points` layers, named after the files. Point coordinates are read from the `z`, `y`, `x` (or `axis-0`, `axis-1`, ...) columns, and the other columns become features.
-
-To look at a loaded stack in Napari, use `sk.convert(stack, to="napari")` (see [Usage with Napari](napari.md)).
+Without a `stack.json` file, for example in a folder of files from another tool, TIF files are loaded as `sk.Image` layers and CSV files as `sk.Points` layers. Point coordinates are read from the `z`, `y`, `x` (or `axis-0`, `axis-1`, ...) columns. The other columns become features.
