@@ -14,6 +14,7 @@ DOCS_DIR = Path(__file__).parent.parent / "docs"
 PAGES = [
     "tutorial/python.md",
     "how-to/regions.md",
+    "how-to/save-load.md",
     "concepts/layers-and-stacks.md",
     "concepts/coordinates.md",
 ]
@@ -30,7 +31,8 @@ def _code_blocks(page: str) -> list:
 
 
 @pytest.mark.parametrize("page", PAGES)
-def test_docs_page_code_runs(page):
+def test_docs_page_code_runs(page, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # Files written by examples (e.g. `sk.save`) go to a temporary folder
     blocks = _code_blocks(page)
     assert blocks, f"No runnable code blocks found in {page}"
 

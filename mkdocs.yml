@@ -61,6 +61,7 @@ nav:
       - Stream live updates: how-to/live-updates.md
       - Run algorithms tile-by-tile: how-to/tiling.md
       - Restrict computation to a region: how-to/regions.md
+      - Save and load stacks: how-to/save-load.md
       - Usage with Napari: how-to/napari.md
       - Usage with QuPath: how-to/qupath.md
       - Serve an algorithm: how-to/deploy-server.md

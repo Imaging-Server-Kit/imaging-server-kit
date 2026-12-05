@@ -34,6 +34,8 @@ image_layer = stack[0]           # By index
 mask_layer = stack.read("Mask")  # By name
 ```
 
+A stack can be saved to a folder of TIF and CSV files with `sk.save()`, and loaded back with `sk.load()` (see [Save and load stacks](../how-to/save-load.md)).
+
 Within a stack, layer names are unique. When a layer is added with `stack.add()` under a name that is already taken, a suffix is appended to its name, for example `Image-01`.
 
 When results are merged into a stack, layers are matched by name:

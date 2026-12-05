@@ -17,6 +17,8 @@ from .core import (
     generate_tiles,
     TileMeta,
     Domain,
+    save,
+    load,
 )
 from .core.runner import AlgorithmRunner
 
@@ -69,6 +71,11 @@ def convert(stack: Stack, to: str = "stack") -> Union[Stack, "napari.Viewer"]:
     ------
     ValueError
         If `to` is not supported.
+
+    See Also
+    --------
+    save : Save a stack to a folder (TIF and CSV files).
+    load : Load a stack from a folder.
     """
     supported = ["stack", "napari"]
     if not to in supported:
