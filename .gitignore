@@ -34,5 +34,10 @@ AGENTS.md
 CLAUDE.md
 .claude/
 summary.md
-docs_missing.md
+
+AUDIT.md
 REFACTOR.md
+BUGS.md
+DOCS.md
+TESTS.md
+PERFORMANCE.md
