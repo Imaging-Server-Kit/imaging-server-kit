@@ -188,20 +188,20 @@ def _boxes2detections(boxes: sk.Boxes) -> list[Feature]:
     if boxes.n_objects == 0:
         return detections
 
-    mask_features = boxes.meta.get("features")
-    if mask_features:
-        feature_classes = mask_features.get("class")
+    box_features = boxes.meta.get("features")
+    if isinstance(box_features, dict):
+        feature_classes = box_features.get("class")
     else:
         feature_classes = None
 
-    for box_data in boxes.data_global_coords:
+    for i, box_data in enumerate(boxes.data_global_coords):
         # Close the polygon for QuPath
         box_data_closed = np.vstack([box_data, box_data[0]])
         coords = np.asarray([box_data_closed.tolist()])
         coords = coords[:, :, ::-1]  # Invert X-Y
 
         try:
-            geom = Polygon(coordinates=[coords.tolist()], validate=True)
+            geom = Polygon(coordinates=coords.tolist(), validate=True)
         except ValueError:
             print("⚠️ Invalid polygon found in _boxes2detections (ignoring it).")
             continue
@@ -210,9 +210,9 @@ def _boxes2detections(boxes: sk.Boxes) -> list[Feature]:
 
         f["object_type"] = "detection"
 
-        if feature_classes:
-            f["classification"] = {
-                "name": feature_classes,
+        if feature_classes is not None:
+            f["properties"]["classification"] = {
+                "name": to_native(feature_classes[i]),
                 "color": (0, 255, 0),
             }
 
