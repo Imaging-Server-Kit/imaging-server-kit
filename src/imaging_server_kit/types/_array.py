@@ -73,7 +73,8 @@ class _ArrayLayer(Layer):
             position = domain.coords_min
         else:
             slices_with_channel, position = selection
-            _data = self.data[slices_with_channel]
+            # Lazy arrays (Dask, Zarr...) are loaded here, only within the selected domain
+            _data = np.asarray(self.data[slices_with_channel])
 
         layer_selection = cls(
             data=_data,

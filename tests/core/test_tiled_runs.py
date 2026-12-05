@@ -75,6 +75,23 @@ def test_tiled_image_matches_untiled(tile_size, tile_overlap, tile_randomize):
     )
 
 
+@pytest.mark.parametrize("tiled", [False, True])
+def test_lazy_image_input_is_loaded_as_numpy(tiled):
+    da = pytest.importorskip("dask.array")
+    image = np.random.default_rng(0).random((50, 70))
+    received = []
+
+    @sk.algorithm(parameters={"image": sk.Image()}, tileable=True)
+    def record(image: np.ndarray) -> sk.Image:
+        received.append(type(image))
+        return sk.Image(image * 2 + 1)
+
+    result = record.run(da.from_array(image, chunks=16), tiled=tiled, tile_size=25)[0]
+
+    assert received and all(t is np.ndarray for t in received)
+    np.testing.assert_allclose(result.data, image * 2 + 1, rtol=1e-6)
+
+
 def test_tiled_image_rerun_in_stack_matches_untiled():
     image = np.random.default_rng(0).random((50, 70))
     expected = pointwise.run(image)[0]

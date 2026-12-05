@@ -14,8 +14,15 @@ def test_array_layers_reject_empty_arrays(cls, label):
 
 @pytest.mark.parametrize("cls", [sk.Image, sk.Mask])
 def test_array_layers_reject_non_arrays(cls):
-    with pytest.raises(TypeError, match="is not a Numpy array"):
+    with pytest.raises(TypeError, match="is not an array"):
         cls([[1, 2], [3, 4]])
+
+
+@pytest.mark.parametrize("cls", [sk.Image, sk.Mask])
+def test_array_layers_accept_lazy_arrays(cls):
+    da = pytest.importorskip("dask.array")
+    lazy = da.zeros((8, 8), chunks=4, dtype=np.uint8)
+    assert cls(lazy).data is lazy
 
 
 @pytest.mark.parametrize("cls", [sk.Image, sk.Mask])
