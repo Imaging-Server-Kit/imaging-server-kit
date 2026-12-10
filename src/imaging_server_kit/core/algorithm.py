@@ -231,6 +231,10 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         local files readable by `skimage.io.imread`.
     tileable : bool, default=False
         Whether the algorithm can be run tile-by-tile.
+    copy_inputs : bool, default=True
+        Whether the function receives copies of the array data passed to it (images,
+        masks, points...). Set it to `False` to save ~2X memory (but make sure the function does
+        not modify its inputs in place).
 
     Attributes
     ----------
@@ -246,6 +250,8 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         A list containing the name of the algorithm.
     tileable : bool
         Whether the algorithm can be run tile-by-tile.
+    copy_inputs : bool
+        Whether the function receives copies of the array data passed to it.
     """
 
     def __init__(
@@ -259,6 +265,7 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         metadata_file: str = "metadata.yaml",
         samples: list[dict[str, Any]] | None = None,
         tileable: bool = False,
+        copy_inputs: bool = True,
     ):
         # Initialize mutables
         if tags is None:
@@ -286,6 +293,9 @@ class Algorithm(AlgorithmRunner, Generic[P]):
 
         # Tileability
         self._tileable = tileable
+
+        # Whether the function receives copies of its inputs
+        self._copy_inputs = copy_inputs
 
         # Resolve the Pydantic parameters model
         self.parameters_model = _parse_pydantic_params_schema(
@@ -320,6 +330,16 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         if not isinstance(value, bool):
             raise TypeError(f"Value must be bool, got {type(value).__name__}")
         self._tileable = value
+
+    @property
+    def copy_inputs(self) -> bool:
+        return self._copy_inputs
+
+    @copy_inputs.setter
+    def copy_inputs(self, value: bool):
+        if not isinstance(value, bool):
+            raise TypeError(f"Value must be bool, got {type(value).__name__}")
+        self._copy_inputs = value
 
     # Overloads only give IDEs the wrapped function's parameters along with the run options
     # (keep the second overload in sync with `AlgorithmRunner.run`)
@@ -441,6 +461,11 @@ class Algorithm(AlgorithmRunner, Generic[P]):
         """Generator that runs an algorithm using given parameters."""
         algo_params = {l.name: l.data for l in params_stack.layers}
 
+        # Give the function its own copy of the data, so that in-place changes don't
+        # modify the caller's data (NumPy arrays are passed by reference)
+        if self.copy_inputs:
+            algo_params = {k: _copy_param(v) for k, v in algo_params.items()}
+
         # Validate parameters `manually` with Pydantic (raises a ValidationError)
         self.parameters_model(**algo_params)
 
@@ -461,6 +486,15 @@ class Algorithm(AlgorithmRunner, Generic[P]):
                 yield _parse_user_func_output(payload)
             except Exception as e:
                 raise AlgorithmRuntimeError(algorithm=algorithm, error=e)
+
+
+def _copy_param(data: Any) -> Any:
+    """Copy mutable array data (arrays, or lists of arrays); return other values as-is."""
+    if isinstance(data, np.ndarray):
+        return data.copy()
+    if isinstance(data, list):
+        return [d.copy() if isinstance(d, np.ndarray) else d for d in data]
+    return data
 
 
 def as_runner(obj: AlgorithmRunner | Callable) -> AlgorithmRunner:
@@ -486,6 +520,7 @@ def algorithm(
     metadata_file: str = "metadata.yaml",
     samples: list[dict[str, Any]] | None = None,
     tileable: bool = False,
+    copy_inputs: bool = True,
 ) -> Callable[[Callable[P, Any]], Algorithm[P]]: ...
 
 
@@ -499,6 +534,7 @@ def algorithm(
     metadata_file: str = "metadata.yaml",
     samples: list[dict[str, Any]] | None = None,
     tileable: bool = False,
+    copy_inputs: bool = True,
 ) -> Algorithm[P] | Callable[[Callable[P, Any]], Algorithm[P]]:
     """Convert a Python function into an algorithm.
 
@@ -531,6 +567,10 @@ def algorithm(
         local files readable by `skimage.io.imread`.
     tileable : bool, default=False
         Whether the algorithm can be run tile-by-tile.
+    copy_inputs : bool, default=True
+        Whether the function receives copies of the array data passed to it (images,
+        masks, points...). Set it to `False` to save memory, only if the function does
+        not modify its inputs in place: otherwise, the caller's data is modified.
 
     Returns
     -------
@@ -556,6 +596,7 @@ def algorithm(
             metadata_file=metadata_file,
             samples=samples,
             tileable=tileable,
+            copy_inputs=copy_inputs,
         )
 
     if func is not None and callable(func):

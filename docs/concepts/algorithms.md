@@ -34,6 +34,16 @@ The values returned (or [yielded](../how-to/live-updates.md)) by the function ar
 
 Wrapping outputs in data layers explicitly is recommended for arrays, since only the data layer tells whether an array is an image, a mask, or a set of points.
 
+### Note on data copies
+
+By default, the function receives **copies** of the arrays passed to it (images, masks, points, etc.). Copying makes memory use higher by a factor 2 (or about) but avoids that the original data is modified by running an algorithm on it. If your function never modifies its inputs in place, you can turn copying off by setting `copy_inputs=False`:
+
+```python
+@sk.algorithm(copy_inputs=False)
+def mean_intensity(image):
+    return float(image.mean())  # Reads the image, never writes to it
+```
+
 ## Algorithm collections
 
 An **algorithm collection** (`sk.MultiAlgorithm`) groups several algorithms under one name. It is created with [`sk.combine`](../how-to/combine.md). In user interfaces, the algorithms of a collection appear in a single dropdown. In Python, methods take an extra `algorithm` argument to select an algorithm by name.
